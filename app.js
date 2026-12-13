@@ -723,8 +723,10 @@ function tfSeries(m) {
   }
   if (ui.tf === 'W' || ui.tf === 'M') {
     const g = {};
-    src.forEach(p => { const k = ui.tf === 'W' ? weekStart(p.date) : p.date.slice(0, 7) + '-01'; (g[k] ||= []).push(p.kg); });
-    return Object.keys(g).sort().map(k => ({ date: k, kg: g[k].reduce((s, v) => s + v, 0) / g[k].length, n: g[k].length }));
+    src.forEach(p => { const k = ui.tf === 'W' ? weekStart(p.date) : p.date.slice(0, 7) + '-01'; (g[k] ||= []).push(p); });
+    const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+    // kg = echter Durchschnitt der Woche/des Monats, avg = Durchschnitt des geglätteten Trends (für die Linie)
+    return Object.keys(g).sort().map(k => ({ date: k, kg: mean(g[k].map(p => p.kg)), avg: mean(g[k].map(p => p.avg)), n: g[k].length }));
   }
   return src.map(p => ({ date: p.date, kg: p.kg, avg: p.avg }));
 }
@@ -747,7 +749,7 @@ const startWeight = m => S.startWeight ?? m.e[0].kg;
 // Großer Chart: Linie durch die Werte, kg-Skala, Daten unten, Startgewicht als Linie
 function bigChartSVG(e, sel, start, proj) {
   const w = 390, h = 290, padL = 42, padR = 18, padT = 14, padB = 26;
-  const trendMode = ui.tf === 'D' && e.length >= 3 && e.every(p => p.avg != null);
+  const trendMode = e.length >= 3 && e.every(p => p.avg != null);
   const t0 = toDate(e[0].date).getTime(), t1 = toDate(e[e.length - 1].date).getTime();
   const base = Math.max(t1 - t0, DAY);
   // Prognose: Trend gestrichelt ein Stück in die Zukunft verlängern (ca. 22 % der Breite)
@@ -826,7 +828,7 @@ function chartInfo(e, sel) {
   else if (ui.tf === 'M') when = toDate(p.date).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
   else when = toDate(p.date).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   return `<div class="ci-date">${esc(when)}</div>
-    <div class="ci-vals"><div><b style="font-size:20px">${ui.tf === 'D' ? '' : 'Ø '}${f1(p.kg)} kg</b>${ui.tf === 'D' && p.avg != null && e.length >= 3 ? `<span class="ci-trend">Trend ${f1(p.avg)}</span>` : ''}</div></div>`;
+    <div class="ci-vals"><div><b style="font-size:20px">${ui.tf === 'D' ? '' : 'Ø '}${f1(p.kg)} kg</b>${p.avg != null && e.length >= 3 ? `<span class="ci-trend">Trend ${f1(p.avg)}</span>` : ''}</div></div>`;
 }
 function chartBlock(m, id) {
   const e = tfSeries(m);
@@ -836,7 +838,7 @@ function chartBlock(m, id) {
   return `${tfSeg()}
       <div class="chart-head"><div class="chart-info" id="${id}-info">${chartInfo(e, sel)}</div>${rangeSeg()}</div>
       <div class="chart-wrap tight" id="${id}">${bigChartSVG(e, sel, startWeight(m), proj)}</div>
-      ${ui.tf === 'D' && e.length >= 3 ? `<div class="chart-legend"><span><i class="lg-line"></i>Trend</span><span><i class="lg-dot"></i>Tageswert</span>${proj ? '<span><i class="lg-dash"></i>Prognose</span>' : ''}</div>` : ''}`;
+      ${e.length >= 3 ? `<div class="chart-legend"><span><i class="lg-line"></i>Trend</span><span><i class="lg-dot"></i>${ui.tf === 'D' ? 'Tageswert' : ui.tf === 'W' ? 'Wochenschnitt' : 'Monatsschnitt'}</span>${proj ? '<span><i class="lg-dash"></i>Prognose</span>' : ''}</div>` : ''}`;
 }
 
 function screenChart() {
