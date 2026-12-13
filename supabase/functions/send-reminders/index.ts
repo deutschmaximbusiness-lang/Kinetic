@@ -39,6 +39,27 @@ function dueToday(state: any, today: string): boolean {
   const cov = !days.includes(isoDay(last)) && days.includes(isoDay(addDays(last, 1))) ? addDays(last, 1) : last;
   return cov < today;
 }
+// Wochenrückblick: Montag bis heute
+function weekRecap(state: any, today: string): string {
+  const ws = addDays(today, 1 - isoDay(today));
+  const w = Object.entries(state.weights || {}).map(([d, kg]) => ({ d, kg: Number(kg) })).sort((a, b) => (a.d < b.d ? -1 : 1));
+  const inWeek = w.filter((x) => x.d >= ws && x.d <= today);
+  const before = w.filter((x) => x.d < ws).pop();
+  const fmt = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n).toFixed(1).replace(".", ",");
+  const parts: string[] = [];
+  if (inWeek.length) {
+    const ref = before ? before.kg : inWeek[0].kg;
+    parts.push(`${fmt(inWeek[inWeek.length - 1].kg - ref)} kg`);
+    parts.push(`${inWeek.length}× gewogen`);
+  }
+  if (state.doseTracking !== false) {
+    const planned = Array.isArray(state.doseDays) && state.doseDays.length ? state.doseDays.length : 2;
+    const taken = (state.doses || []).filter((d: any) => d.date >= ws && d.date <= today).length;
+    parts.push(`${taken}/${planned} Einnahmen`);
+  }
+  if (!inWeek.length) return "Diese Woche noch kein Gewicht eingetragen. Kurz auf die Waage?";
+  return "Deine Woche: " + parts.join(" · ");
+}
 const toMin = (t: string) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : 9 * 60; };
 
 Deno.serve(async (req) => {
@@ -95,6 +116,18 @@ Deno.serve(async (req) => {
         const res = await send(s, { title: "Kinetic", body: "Heute ist Einnahme-Tag. Tippe zum Abhaken.", url: "./?tab=einnahme", tag: "kinetic-dose" });
         if (res === "ok") await admin.from("push_subscriptions").update({ last_sent: now.date }).eq("id", s.id);
         out.push({ id: s.id, kind: "dose", res });
+        if (res === "gone") continue;
+      }
+    }
+
+    // 3) Wochenrückblick: Sonntag ab 18 Uhr, einmal
+    if (st.weeklyRecap?.on && isoDay(now.date) === 7 && now.minutes >= 18 * 60 && s.last_recap_sent !== now.date) {
+      const text = weekRecap(st, now.date);
+      if (body.dry) out.push({ id: s.id, kind: "recap", would_send: true, text });
+      else {
+        const res = await send(s, { title: "Dein Wochenrückblick", body: text, url: "./?tab=chart", tag: "kinetic-recap" });
+        if (res === "ok") await admin.from("push_subscriptions").update({ last_recap_sent: now.date }).eq("id", s.id);
+        out.push({ id: s.id, kind: "recap", res });
         if (res === "gone") continue;
       }
     }

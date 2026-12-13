@@ -17,7 +17,8 @@ const DEFAULT_STATE = {
   schedule: 2,             // Einnahmen pro Woche (= Anzahl doseDays)
   doseDays: [1, 4],        // Einnahme-Tage, ISO: 1 = Mo … 7 = So
   remind: { on: false, time: '09:00' }, // Push-Erinnerung an Einnahme-Tagen
-  photoRemind: { on: false, day: 7, time: '10:00' }, // wöchentliche Foto-Erinnerung (1 = Mo … 7 = So)
+  photoRemind: { on: false, day: 7, time: '10:00' },
+  weeklyRecap: { on: false },        // Wochenrückblick per Push (So 18 Uhr) // wöchentliche Foto-Erinnerung (1 = Mo … 7 = So)
   mix: { mg: 10, ml: 1 },  // eigene Mischung: mg Wirkstoff in ml Wasser (für IU-Anzeige)
   compound: 'Retatrutid',
   weights: {},             // { 'YYYY-MM-DD': kg }
@@ -29,7 +30,7 @@ const DEFAULT_STATE = {
 
 let S = structuredClone(DEFAULT_STATE);
 let photos = [];           // { id, date, phase, blob, url }
-const ui = { tab: 'heute', tf: 'D', phase: 'Alle', wissen: 'studien', sel: null, sheet: null, ob: { goal: 'lose', dose: true }, share: { photos: false, compound: false } };
+const ui = { tab: 'heute', tf: 'D', range: 'all', phase: 'Alle', wissen: 'studien', sel: null, sheet: null, ob: { goal: 'lose', dose: true }, share: { photos: false, compound: false } };
 
 /* ---------- Speicher (IndexedDB) ---------- */
 const DB = {
@@ -155,9 +156,40 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', () => { if (Cloud.user) Cloud.pull(); });
 
+/* ---------- Meilensteine ----------
+   Jede 5 kg und jede 5 % Veränderung seit Start, plus Ziel erreicht. Alte, schon erreichte werden still gemerkt. */
+function milestonesReached() {
+  const m = metrics();
+  if (!m || S.goal === 'hold') return [];
+  const dir = S.goal === 'gain' ? 1 : -1;
+  const kg = m.change * dir, pct = m.pct * dir;
+  const out = [];
+  [5, 10, 15, 20, 25, 30, 40, 50].forEach(k => { if (kg >= k - 1e-9) out.push({ id: 'k' + k, big: `${dir < 0 ? '−' : '+'}${k} kg`, text: `Du hast seit dem Start ${k} kg ${dir < 0 ? 'abgenommen' : 'zugenommen'}.`, rank: k }); });
+  [5, 10, 15, 20, 25, 30].forEach(q => { if (pct >= q - 1e-9) out.push({ id: 'p' + q, big: `${dir < 0 ? '−' : '+'}${q} %`, text: `${q} % deines Startgewichts – das ist ein echter Unterschied.`, rank: q * 0.9 }); });
+  if (S.targetWeight != null && (dir < 0 ? m.cur <= S.targetWeight : m.cur >= S.targetWeight)) out.push({ id: 'goal' + S.targetWeight, big: 'Ziel', text: `Du hast dein Ziel von ${f1(S.targetWeight)} kg erreicht.`, rank: 999 });
+  return out;
+}
+function checkMilestones() {
+  if (ui.demo) return;
+  const all = milestonesReached();
+  if (!Array.isArray(S.milestones)) { S.milestones = all.map(x => x.id); save(); return; }   // erstes Mal: nur merken
+  const fresh = all.filter(x => !S.milestones.includes(x.id));
+  if (!fresh.length) return;
+  S.milestones = [...S.milestones, ...fresh.map(x => x.id)]; save();
+  const best = fresh.sort((a, b) => b.rank - a.rank)[0];
+  setTimeout(() => { if (!ui.sheet) { ui.sheet = { type: 'milestone', ms: best }; renderSheet(); haptic(); } }, 350);
+}
+
 /* ---------- Neu in Kinetic (Update-Fenster) ----------
    Bei jedem Update oben einen Eintrag ergänzen (neueste zuerst). v = Datum, eindeutig. */
 const CHANGELOG = [
+  { v: '2026-12-13', items: [
+    ['trend', 'Trend statt Zickzack', 'Im Chart siehst du jetzt den geglätteten Trend als Linie und deine Tageswerte als Punkte. Schwankungen durch Wasser sind damit kein Schreck mehr.'],
+    ['check', 'Prognose zum Ziel', 'Bei deinem aktuellen Tempo zeigt Kinetic, wann du dein Zielgewicht ungefähr erreichst. Wird jeden Tag neu berechnet.'],
+    ['chart', 'Zeitraum wählen', 'Im Chart kannst du zwischen 1 Monat, 3 Monaten und allem wechseln.'],
+    ['bell', 'Wochenrückblick', 'Jeden Sonntag um 18 Uhr deine Woche als Push. Einstellungen → Wochenrückblick.'],
+    ['trophy', 'Meilensteine', 'Alle 5 kg und alle 5 % gibt es einen kurzen Moment und eine Share-Karte.']
+  ] },
   { v: '2026-11-13', items: [
     ['book', 'News: Retatrutid-Zulassung', 'Eli Lilly will die Zulassung im 1. Quartal 2027 bei der FDA beantragen. Erhältlich wäre es damit frühestens Ende 2027. Tippe für Details.', 'l4c6d3ffa-aca7-4b24-98c2-8be3b8895f44']
   ] },
@@ -224,7 +256,7 @@ const Push = {
   },
   // Beim Start still erneuern, falls aktiv
   async refresh() {
-    if (!Cloud.user || !(S.remind?.on || S.photoRemind?.on) || !pushSupported() || Notification.permission !== 'granted') return;
+    if (!Cloud.user || !(S.remind?.on || S.photoRemind?.on || S.weeklyRecap?.on) || !pushSupported() || Notification.permission !== 'granted') return;
     try { await this.subscribe(); } catch (e) { /* später nochmal */ }
   }
 };
@@ -285,6 +317,8 @@ function haptic() { try { navigator.vibrate?.(8); } catch (e) { /* iOS ignoriert
 
 /* ---------- Icons ---------- */
 const I = {
+  trend: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>',
   pin: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l2.6 5.2 1.3-.3a1 1 0 0 1 .9 1.7L16.4 16l4.3 4.3-1.4 1.4-4.3-4.3-3.6 3.8a1 1 0 0 1-1.7-.9l.3-1.3L4.8 16.4l-1.1 1.1-1.4-1.4L9 9.4 10.3 6.7 9 5.4A1 1 0 0 1 9.7 3.7z" transform="scale(.9) translate(1.3 1.3)"/></svg>',
   bell: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>',
@@ -331,6 +365,40 @@ function metrics() {
     toGoal: S.targetWeight != null ? S.targetWeight - cur : null
   };
 }
+// Prognose: Trend der letzten 4 Wochen (lineare Regression über den 7-Tage-Schnitt)
+function forecast(m) {
+  if (!m || m.e.length < 4) return null;
+  const last = m.e[m.e.length - 1];
+  const from = addDays(last.date, -28);
+  const pts = m.e.filter(p => p.date >= from);
+  if (pts.length < 4 || daysBetween(pts[0].date, last.date) < 10) return { short: true };
+  const xs = pts.map(p => daysBetween(pts[0].date, p.date)), ys = pts.map(p => p.avg);
+  const n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+  let num = 0, den = 0;
+  xs.forEach((x, i) => { num += (x - mx) * (ys[i] - my); den += (x - mx) ** 2; });
+  const slope = den ? num / den : 0;                       // kg pro Tag
+  const out = { slope, perWeek: slope * 7, trend: last.avg, date: null, toward: false };
+  const T = S.targetWeight;
+  if (T != null && S.goal !== 'hold') {
+    const need = T - last.avg;
+    if (Math.abs(need) < .1) out.reached = true;
+    else if (Math.sign(need) === Math.sign(slope) && Math.abs(slope) > .004) {
+      const d = Math.round(need / slope);
+      if (d > 0 && d < 730) { out.toward = true; out.date = addDays(last.date, d); out.days = d; }
+    }
+  }
+  return out;
+}
+function forecastLine(m) {
+  const f = forecast(m);
+  if (!f || S.targetWeight == null || S.goal === 'hold') return '';
+  if (f.short) return `<div class="fc-line">${I.trend}<span>Prognose zum Ziel ab ca. 2 Wochen Daten.</span></div>`;
+  if (f.reached) return `<div class="fc-line on">${I.trend}<span>Ziel erreicht. Stark.</span></div>`;
+  if (!f.toward) return `<div class="fc-line">${I.trend}<span>Im Moment geht der Trend nicht Richtung Ziel (${signed(f.perWeek)} kg/Woche).</span></div>`;
+  const when = toDate(f.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: toDate(f.date).getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined });
+  return `<div class="fc-line on">${I.trend}<span>Bei deinem Tempo (${signed(f.perWeek)} kg/Woche) erreichst du <b>${f1(S.targetWeight)} kg</b> etwa am <b>${esc(when)}</b>.</span></div>`;
+}
+
 function periodLabel(days) {
   if (days <= 0) return 'Tag 1';
   if (days < 14) return `${days} ${days === 1 ? 'Tag' : 'Tage'}`;
@@ -542,6 +610,7 @@ function screenHeute() {
     goal = `<div class="stack" style="gap:8px;margin-top:4px">
       <div class="between"><span class="sub">Zum Ziel ${f1(S.targetWeight)} kg</span><span style="font-size:13px;font-weight:700">${Math.round(p * 100)} % · noch ${f1(Math.abs(S.targetWeight - m.cur))} kg</span></div>
       <div class="progress"><i style="width:${p * 100}%"></i></div>
+      ${forecastLine(m)}
     </div>`;
   }
 
@@ -588,7 +657,7 @@ function screenHeute() {
       ${goal}
     </div>
     <div class="stats3">
-      <div class="stat"><b>${f1(m.cur)}</b><span>Ø 7 Tage</span></div>
+      <div class="stat"><b>${f1(m.last.avg)}</b><span>Ø 7 Tage</span></div>
       <div class="stat"><b>${m.perWeek != null ? signed(m.perWeek) : '–'}</b><span>kg / Woche</span></div>
       <div class="stat streak ${streak >= 3 ? 'hot' : ''} ${streak === 0 ? 'cold' : ''}">
         <div class="streak-top">
@@ -646,16 +715,26 @@ function backupCard() {
 /* ---------- Chart-Seite ---------- */
 /* Zeitraster: Täglich, Wöchentlich, Monatlich */
 function tfSeries(m) {
+  let src = m.e;
+  if (ui.range !== 'all') {
+    const cut = addDays(today(), ui.range === '1M' ? -30 : -91);
+    const f = src.filter(p => p.date >= cut);
+    if (f.length >= 2) src = f;
+  }
   if (ui.tf === 'W' || ui.tf === 'M') {
     const g = {};
-    m.e.forEach(p => { const k = ui.tf === 'W' ? weekStart(p.date) : p.date.slice(0, 7) + '-01'; (g[k] ||= []).push(p.kg); });
+    src.forEach(p => { const k = ui.tf === 'W' ? weekStart(p.date) : p.date.slice(0, 7) + '-01'; (g[k] ||= []).push(p.kg); });
     return Object.keys(g).sort().map(k => ({ date: k, kg: g[k].reduce((s, v) => s + v, 0) / g[k].length, n: g[k].length }));
   }
-  return m.e.map(p => ({ date: p.date, kg: p.kg }));
+  return src.map(p => ({ date: p.date, kg: p.kg, avg: p.avg }));
 }
 function tfSeg() {
   const b = (k, l) => `<button class="${ui.tf === k ? 'on' : ''}" data-a="tf" data-v="${k}">${l}</button>`;
   return `<div class="seg seg-sm">${b('D', 'Täglich')}${b('W', 'Wöchentlich')}${b('M', 'Monatlich')}</div>`;
+}
+function rangeSeg() {
+  const b = (k, l) => `<button class="${ui.range === k ? 'on' : ''}" data-a="range" data-v="${k}" aria-pressed="${ui.range === k}">${l}</button>`;
+  return `<div class="rng">${b('1M', '1M')}${b('3M', '3M')}${b('all', 'Alles')}</div>`;
 }
 function isoWeek(s) {
   const d = toDate(s); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
@@ -666,11 +745,17 @@ const goodDir = d => S.goal === 'gain' ? d > 0.04 : S.goal === 'lose' ? d < -0.0
 const startWeight = m => S.startWeight ?? m.e[0].kg;
 
 // Großer Chart: Linie durch die Werte, kg-Skala, Daten unten, Startgewicht als Linie
-function bigChartSVG(e, sel, start) {
+function bigChartSVG(e, sel, start, proj) {
   const w = 390, h = 290, padL = 42, padR = 18, padT = 14, padB = 26;
+  const trendMode = ui.tf === 'D' && e.length >= 3 && e.every(p => p.avg != null);
   const t0 = toDate(e[0].date).getTime(), t1 = toDate(e[e.length - 1].date).getTime();
-  const span = Math.max(t1 - t0, DAY);
-  let lo = Math.min(...e.map(p => p.kg), start), hi = Math.max(...e.map(p => p.kg), start);
+  const base = Math.max(t1 - t0, DAY);
+  // Prognose: Trend gestrichelt ein Stück in die Zukunft verlängern (ca. 22 % der Breite)
+  const pDays = proj && trendMode ? Math.max(3, Math.round(base / DAY * .28)) : 0;
+  const pEnd = pDays ? e[e.length - 1].avg + proj.slope * pDays : null;
+  const span = base + pDays * DAY;
+  const vals = e.map(p => p.kg).concat(trendMode ? e.map(p => p.avg) : [], pEnd != null ? [pEnd] : []);
+  let lo = Math.min(...vals, start), hi = Math.max(...vals, start);
   const raw = (hi - lo) / 4 || .5;
   const step = [.2, .5, 1, 2, 2.5, 5, 10].find(s => s >= raw) || 10;
   lo = Math.floor((lo - step * .15) / step) * step; hi = Math.ceil((hi + step * .15) / step) * step;
@@ -701,10 +786,19 @@ function bigChartSVG(e, sel, start) {
   const pts = e.map(p => [X(p.date), Y(p.kg)]);
   chartXs = pts.map(p => p[0]);
   chartPts = pts;
-  const line = pts.length > 1 ? 'M' + pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L') : '';
-  const last = pts[pts.length - 1];
-  const area = line ? `${line} L${last[0].toFixed(1)},${plotB} L${pts[0][0].toFixed(1)},${plotB} Z` : '';
-  const dots = e.length <= 45 ? e.map((p, k) => `<circle cx="${pts[k][0].toFixed(1)}" cy="${pts[k][1].toFixed(1)}" r="2.6"/>`).join('') : '';
+  // Hauptlinie: im Tagesmodus der geglättete Trend, sonst die Werte selbst
+  const lp = trendMode ? e.map(p => [X(p.date), Y(p.avg)]) : pts;
+  const line = lp.length > 1 ? (trendMode ? smoothPath(lp) : 'M' + lp.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L')) : '';
+  const last = lp[lp.length - 1];
+  const area = line ? `${line} L${last[0].toFixed(1)},${plotB} L${lp[0][0].toFixed(1)},${plotB} Z` : '';
+  // Tageswerte als Punkte (im Trendmodus dezent, damit Schwankungen sichtbar aber ruhig sind)
+  const dots = e.length <= 160 ? e.map((p, k) => `<circle cx="${pts[k][0].toFixed(1)}" cy="${pts[k][1].toFixed(1)}" r="${trendMode ? 2.4 : 2.6}"/>`).join('') : '';
+  let projEl = '';
+  if (pEnd != null) {
+    const px1 = X(addDays(e[e.length - 1].date, pDays)), py1 = Y(pEnd);
+    projEl = `<path d="M${last[0].toFixed(1)},${last[1].toFixed(1)} L${px1.toFixed(1)},${py1.toFixed(1)}" stroke="#3DDC97" stroke-opacity=".7" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round" fill="none"/>
+      <circle cx="${px1.toFixed(1)}" cy="${py1.toFixed(1)}" r="3" fill="none" stroke="#3DDC97" stroke-opacity=".7" stroke-width="1.5"/>`;
+  }
   const i = sel == null || sel >= e.length ? e.length - 1 : sel;
   const sp = pts[i], sx = sp[0].toFixed(1);
   const marker = `<line class="mk-l" x1="${sx}" y1="${padT}" x2="${sx}" y2="${plotB}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="2 3"/>
@@ -719,7 +813,8 @@ function bigChartSVG(e, sel, start) {
     ${area ? `<path d="${area}" fill="url(#bf)"/>` : ''}
     ${line ? `<path d="${line}" fill="none" stroke="#3DDC97" stroke-width="6" stroke-linejoin="round" filter="url(#bg2)" opacity=".35"/>` : ''}
     ${line ? `<path d="${line}" fill="none" stroke="#3DDC97" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-    <g fill="#3DDC97">${dots}</g>
+    ${projEl}
+    <g fill="${trendMode ? '#C9CED6' : '#3DDC97'}" fill-opacity="${trendMode ? '.55' : '1'}">${dots}</g>
     ${marker}
   </svg>`;
 }
@@ -731,14 +826,17 @@ function chartInfo(e, sel) {
   else if (ui.tf === 'M') when = toDate(p.date).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
   else when = toDate(p.date).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   return `<div class="ci-date">${esc(when)}</div>
-    <div class="ci-vals"><div><b style="font-size:20px">${ui.tf === 'D' ? '' : 'Ø '}${f1(p.kg)} kg</b></div></div>`;
+    <div class="ci-vals"><div><b style="font-size:20px">${ui.tf === 'D' ? '' : 'Ø '}${f1(p.kg)} kg</b>${ui.tf === 'D' && p.avg != null && e.length >= 3 ? `<span class="ci-trend">Trend ${f1(p.avg)}</span>` : ''}</div></div>`;
 }
 function chartBlock(m, id) {
   const e = tfSeries(m);
   const sel = ui.sel != null && ui.sel < e.length ? ui.sel : null;
+  const f = forecast(m);
+  const proj = f && !f.short && Math.abs(f.slope) > .004 ? f : null;
   return `${tfSeg()}
-      <div class="chart-info" id="${id}-info">${chartInfo(e, sel)}</div>
-      <div class="chart-wrap tight" id="${id}">${bigChartSVG(e, sel, startWeight(m))}</div>`;
+      <div class="chart-head"><div class="chart-info" id="${id}-info">${chartInfo(e, sel)}</div>${rangeSeg()}</div>
+      <div class="chart-wrap tight" id="${id}">${bigChartSVG(e, sel, startWeight(m), proj)}</div>
+      ${ui.tf === 'D' && e.length >= 3 ? `<div class="chart-legend"><span><i class="lg-line"></i>Trend</span><span><i class="lg-dot"></i>Tageswert</span>${proj ? '<span><i class="lg-dash"></i>Prognose</span>' : ''}</div>` : ''}`;
 }
 
 function screenChart() {
@@ -775,6 +873,7 @@ function screenChart() {
 
     <div class="card glow stack" style="gap:10px;padding:16px 14px 12px">
       ${chartBlock(m, 'chart')}
+      ${forecastLine(m)}
     </div>
 
     <div class="grid2">
@@ -1070,6 +1169,10 @@ function sheetHTML() {
           <button class="switch ${S.doseTracking ? 'on' : ''}" role="switch" aria-checked="${S.doseTracking}" aria-label="Retatrutid-Tracking" data-a="set-dose"></button></div>
       </div>
       <button class="btn" data-a="set-save">Speichern</button>
+      ${Cloud.on ? `<div class="card tight">
+        <div class="setting"><div><b>Wochenrückblick</b><small>Push jeden Sonntag 18 Uhr: kg, Einnahmen, Tage gewogen</small></div>
+          <button class="switch ${S.weeklyRecap?.on ? 'on' : ''}" role="switch" aria-checked="${!!S.weeklyRecap?.on}" aria-label="Wochenrückblick" data-a="recap-toggle" ${Push.blockReason() ? 'disabled' : ''}></button></div>
+      </div>` : ''}
       <div class="card tight">
         <div class="setting"><div><b>Backup sichern</b><small>${S.lastBackup ? 'Letztes: ' + esc(backupAgo()) : 'Noch nie gesichert'} · inkl. Fotos</small></div><button class="btn small ghost" data-a="export">Sichern</button></div>
         <div class="setting"><div><b>Backup wiederherstellen</b><small>ersetzt die aktuellen Daten</small></div><button class="btn small ghost" data-a="import">Laden</button></div>
@@ -1111,6 +1214,15 @@ function sheetHTML() {
           <input type="time" id="pr-time" class="time-in" value="${esc(pr.time || '10:00')}" step="300"></div>
       </div>
       ${block ? `<p class="note warn-note">${block}</p>` : '<p class="note">Tipp: Immer gleiches Licht, gleiche Pose, gleiche Uhrzeit, am besten morgens nüchtern. So sind die Fotos wirklich vergleichbar.</p>'}`;
+  } else if (s.type === 'milestone') {
+    const ms = s.ms;
+    body = `<div class="ms-wrap"><div class="ms-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * 360 / 14}deg;--d:${(i % 3) * 60}ms"></i>`).join('')}</div>
+        <span class="ms-ic">${I.trophy}</span>
+        <span class="ms-kick">Meilenstein</span>
+        <div class="ms-big">${esc(ms.big)}</div>
+        <p class="sub" style="text-align:center;max-width:280px">${esc(ms.text)}</p></div>
+      <button class="btn" data-a="ms-share">Share-Karte erstellen</button>
+      <button class="btn ghost" data-a="sheet-close">Weiter</button>`;
   } else if (s.type === 'whatsnew') {
     const items = s.entries.flatMap(e => e.items);
     body = `<div class="ct-head"><span class="ct-big">${I.logo}</span><h2>Neu in Kinetic</h2><p class="sub">Neuigkeiten seit deinem letzten Besuch.</p></div>
@@ -1726,6 +1838,7 @@ const A = {
     const v = num(val('w-in'));
     if (v == null || v < 25 || v > 350) { toast('Ungültiges Gewicht'); return; }
     S.weights[today()] = Math.round(v * 10) / 10; save(); haptic(); toast('Gewicht gespeichert'); render();
+    checkMilestones();
   },
   entries() { ui.sheet = { type: 'entries' }; renderSheet(); },
   'entry-add'() {
@@ -1733,12 +1846,13 @@ const A = {
     if (!d || d > today()) { toast('Ungültiges Datum'); return; }
     if (v == null || v < 25 || v > 350) { toast('Ungültiges Gewicht'); return; }
     S.weights[d] = Math.round(v * 10) / 10; save(); toast('Eingetragen'); ui.sel = null;
-    closeSheet(); setTimeout(render, 240);
+    closeSheet(); setTimeout(() => { render(); checkMilestones(); }, 320);
   },
   'hist-all'() { ui.histAll = true; render();
   },
   async 'entry-del'(el) { if (!(await askConfirm({ title: 'Eintrag löschen?', text: `Gewicht vom ${shortDate(el.dataset.v)} wird entfernt.` }))) return; delete S.weights[el.dataset.v]; save(); ui.sel = null; render(); },
   tf(el) { ui.tf = el.dataset.v; ui.sel = null; render(); },
+  range(el) { ui.range = el.dataset.v; ui.sel = null; haptic(); render(); },
 
   // Einnahme
   day(el) {
@@ -1752,6 +1866,18 @@ const A = {
   remind() { haptic(); ui.sheet = { type: 'remind' }; renderSheet(); },
   'photo-remind'() { haptic(); ui.sheet = { type: 'photo-remind' }; renderSheet(); },
   'sheet-close'() { closeSheet(); },
+  'ms-share'() { closeSheet(); setTimeout(() => A.share(), 320); },
+  async 'recap-toggle'(el) {
+    if (el.disabled || el.dataset.busy) return;
+    if (!S.weeklyRecap?.on) {
+      el.dataset.busy = '1';
+      try {
+        if (!(await Push.enable())) { delete el.dataset.busy; return; }
+        S.weeklyRecap = { on: true }; await save();
+        flipSwitch(el, () => {}); delete el.dataset.busy; toast('Wochenrückblick aktiv', 'ok');
+      } catch (e) { delete el.dataset.busy; toast('Hat nicht geklappt: ' + (e.message || e), 'err'); }
+    } else { S.weeklyRecap = { on: false }; await save(); flipSwitch(el, () => {}); }
+  },
   'pr-day'(el) {
     S.photoRemind = { ...(S.photoRemind || { on: false, time: '10:00' }), day: +el.dataset.v };
     haptic(); save(); render(); renderSheet();
@@ -2121,7 +2247,7 @@ function hideSplash() {
         if (!Cloud.profile) Cloud.loadProfile().catch(() => {});
         Cloud.loadSettings().catch(() => {});
         setTimeout(() => Push.refresh(), 1500);
-        setTimeout(async () => { await loadLib(); setTimeout(showWhatsNew, 300); }, 800);
+        setTimeout(async () => { await loadLib(); setTimeout(showWhatsNew, 300); setTimeout(checkMilestones, 900); }, 800);
       } else if (!navigator.onLine && owner && lsGet('kinetic-uid') === owner) {
         ui.offline = true;              // offline und schon angemeldet gewesen: lokal weiterarbeiten
       }
