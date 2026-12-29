@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kinetic · Dein Fortschritt, endlich klar</title>
-<meta name="description" content="Kinetic verbindet Gewicht, Einnahmen und Form-Fotos in einer App. Gerade nur auf Einladung – trag dich in die Warteliste ein.">
+<title>Kinetic · Peptide verstehen. Fortschritt sehen.</title>
+<meta name="description" content="Peptid-Studien verständlich zusammengefasst, Einnahmen tracken und den eigenen Verlauf sehen – in einer App. Gerade nur auf Einladung.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0E1014">
 <link rel="icon" type="image/png" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<meta property="og:title" content="Kinetic · Dein Fortschritt, endlich klar">
-<meta property="og:description" content="Gewicht, Einnahmen und Form-Fotos in einer App. 2027 kommt etwas Großes.">
+<meta property="og:title" content="Kinetic · Peptide verstehen. Fortschritt sehen.">
+<meta property="og:description" content="Studien-Bibliothek und Tracker für Peptide in einer App. 2027 kommt etwas Großes.">
 <meta property="og:image" content="img/home.webp">
 <style>
 :root { --bg:#0B0D11; --card:#14171D; --card2:#1B1F27; --line:rgba(255,255,255,.08); --text:#F4F6F8; --muted:#97A0AE; --mint:#3DDC97; --ink:#07281B; }
 * { box-sizing:border-box; margin:0; }
 html { scroll-behavior:smooth; }
+html, body { overflow-x:hidden; overflow-x:clip; }
+.hero, section { overflow-x:clip; }
 body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased; line-height:1.5; overflow-x:hidden; }
 a { color:inherit; }
 .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
@@ -37,7 +39,7 @@ nav { display:flex; align-items:center; justify-content:space-between; padding:2
   background:rgba(61,220,151,.08); border:1px solid rgba(61,220,151,.22); padding:7px 12px; border-radius:99px; }
 .pill i { width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 10px var(--mint); animation:pulse 2s infinite; }
 @keyframes pulse { 50% { opacity:.35; } }
-h1 { font-size:clamp(44px,6.4vw,78px); line-height:1.02; letter-spacing:-2.5px; font-weight:800; margin:22px 0 20px; }
+h1 { font-size:clamp(42px,5.6vw,68px); line-height:1.02; letter-spacing:-2.5px; font-weight:800; margin:22px 0 20px; }
 h1 em { font-style:normal; color:var(--mint); }
 .lead { font-size:19px; color:var(--muted); max-width:520px; }
 
@@ -87,13 +89,41 @@ h2 { font-size:clamp(32px,4.4vw,52px); letter-spacing:-1.5px; line-height:1.08; 
 .cta form.wl { max-width:620px; }
 
 footer { border-top:1px solid var(--line); padding:34px 0 50px; color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; }
-footer nav { padding:0; gap:20px; display:flex; }
+footer nav { padding:0; gap:10px 20px; display:flex; flex-wrap:wrap; }
 footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 
 .reveal { opacity:0; transform:translateY(24px); transition:opacity .8s ease, transform .8s ease; }
 .reveal.in { opacity:1; transform:none; }
 
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+.chips span { font-size:14px; font-weight:600; padding:7px 12px; border-radius:99px; background:rgba(255,255,255,.05); border:1px solid var(--line); }
+.chips span:last-child { color:var(--mint); border-color:rgba(61,220,151,.25); }
+.split { display:grid; grid-template-columns:1.1fr .9fr; gap:64px; align-items:center; }
+.split.rev > :first-child { order:2; }
+.phone.solo { position:relative; width:300px; justify-self:center; transform:rotate(3deg); }
+.split.rev .phone.solo { transform:rotate(-3deg); }
+.phone.solo.crop { width:350px; }
+.phone.solo.crop img { aspect-ratio:1170/1290; object-fit:cover; object-position:top; }
+.ticks { list-style:none; padding:0; margin:26px 0 0; display:flex; flex-direction:column; gap:14px; }
+.ticks li { position:relative; padding-left:34px; color:var(--muted); font-size:17px; }
+.ticks li b { color:var(--text); }
+.ticks li::before { content:""; position:absolute; left:0; top:3px; width:22px; height:22px; border-radius:7px; background:rgba(61,220,151,.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233DDC97' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/14px no-repeat; }
+.lib { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:64px; }
+.lib-c { display:grid; grid-template-columns:150px 1fr; gap:18px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:14px; }
+.lib-c > img, .lib-ph { width:150px; aspect-ratio:16/10; object-fit:cover; border-radius:14px; display:block; }
+.lib-ph { display:flex; flex-direction:column; justify-content:flex-end; padding:12px; }
+.lib-ph b { font-size:20px; letter-spacing:-.5px; } .lib-ph small { color:rgba(255,255,255,.7); font-size:12px; }
+.lib-ph.a { background:linear-gradient(135deg,#1F5A43,#0F1A16); } .lib-ph.b { background:linear-gradient(135deg,#5A3A1F,#1A140F); } .lib-ph.c { background:linear-gradient(135deg,#25324A,#11141C); }
+.lib-c h3 { font-size:18px; letter-spacing:-.3px; margin:6px 0 4px; } .lib-c p { color:var(--muted); font-size:14px; line-height:1.45; }
+.tag { font-size:11px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--mint); background:rgba(61,220,151,.1); padding:4px 8px; border-radius:6px; }
+.tag.t { color:#B9C2D0; background:rgba(255,255,255,.06); }
+.note { color:var(--muted); font-size:13px; margin-top:18px; opacity:.8; }
+
 @media (max-width:900px) {
+  .split { grid-template-columns:1fr; gap:40px; } .split.rev > :first-child { order:0; }
+  .phone.solo, .phone.solo.crop { width:260px; }
+  .lib { grid-template-columns:1fr; margin-top:44px; }
+  .lib-c { grid-template-columns:110px 1fr; } .lib-c > img, .lib-ph { width:110px; } .lib-ph b { font-size:16px; }
   .hero { grid-template-columns:1fr; padding-top:20px; gap:30px; }
   .phones { height:400px; max-width:420px; width:100%; margin:0 auto; }
   .phone { width:220px; border-radius:36px; padding:8px; } .phone img { border-radius:29px; }
@@ -105,7 +135,6 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
   .cd { gap:8px; } .cd div { min-width:0; flex:1; padding:12px 8px; } .cd b { font-size:24px; }
   .phone.a { left:4%; } .phone.b { right:4%; }
 }
-body > .wrap:first-of-type { overflow-x:clip; }
 @media (prefers-reduced-motion:reduce) { .reveal { opacity:1; transform:none; transition:none; } .pill i { animation:none; } }
 </style>
 </head>
@@ -120,8 +149,9 @@ body > .wrap:first-of-type { overflow-x:clip; }
   <header class="hero">
     <div>
       <span class="pill"><i></i> Nur auf Einladung</span>
-      <h1>Dein Fortschritt.<br><em>Endlich klar.</em></h1>
-      <p class="lead">Kinetic verbindet Gewicht, Einnahmen und Form-Fotos in einer App. Ohne Zickzack, ohne Tabellen, mit einem Trend, der dir wirklich etwas sagt.</p>
+      <h1>Peptide verstehen.<br><em>Fortschritt sehen.</em></h1>
+      <p class="lead">Kinetic ist Studien-Bibliothek und Tracker in einem: aktuelle Peptid-Forschung in klaren Worten, dein Einnahme-Log mit Erinnerungen und dein Verlauf mit Trend und Prognose.</p>
+      <div class="chips"><span>Retatrutid</span><span>MOTS-c</span><span>GHK-Cu</span><span>+ laufend neue</span></div>
       <form class="wl" data-src="hero" novalidate>
         <input type="email" name="email" placeholder="Deine E-Mail" autocomplete="email" required aria-label="E-Mail">
         <button class="btn" type="submit">Auf die Warteliste</button>
@@ -131,28 +161,72 @@ body > .wrap:first-of-type { overflow-x:clip; }
       </form>
     </div>
     <div class="phones">
-      <div class="phone b"><img src="img/chart.webp" alt="Kinetic Chart mit Trendlinie und Prognose" width="1170" height="1992"></div>
-      <div class="phone a"><img src="img/home.webp" alt="Kinetic Startseite mit Verlauf" width="1170" height="1992"></div>
+      <div class="phone b"><img src="img/home.webp" alt="Kinetic Startseite mit Verlauf" width="1170" height="1992"></div>
+      <div class="phone a"><img src="img/studies.webp" alt="Peptide Studies in Kinetic" width="1170" height="1992"></div>
     </div>
   </header>
 </div>
 
-<section>
+<section id="studies">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="kick">01 · Peptide Studies</div>
+      <h2>Forschung lesen,<br>ohne Medizinstudium.</h2>
+      <p class="sub">Jede Studie wird so aufbereitet, dass du in zwei Minuten weißt, worum es geht. Immer mit Link zur Originalquelle.</p>
+      <ul class="ticks">
+        <li><b>Wer wurde untersucht</b> – Menschen oder Mäuse, wie viele, welche Ausgangslage</li>
+        <li><b>Was kam raus</b> – Ergebnisse und Nebenwirkungen, ohne Fachchinesisch</li>
+        <li><b>Was noch offen ist</b> – und wie der rechtliche Stand aussieht</li>
+        <li><b>„Neu in Studies“</b> – neue Einträge siehst du direkt auf dem Home-Screen</li>
+      </ul>
+    </div>
+    <div class="phone solo reveal"><img src="img/reader.webp" alt="MOTS-c Studie in Kinetic" width="1170" height="1992" loading="lazy"></div>
+  </div>
+  <div class="wrap">
+    <div class="lib reveal">
+      <div class="lib-c"><img src="img/mots-c.svg" alt="" loading="lazy"><div><span class="tag">Studie</span><h3>MOTS-c</h3><p>Das Peptid aus den Mitochondrien: Mausdaten, Trainingsstudien beim Menschen und was noch unbekannt ist.</p></div></div>
+      <div class="lib-c"><div class="lib-ph a"><b>Phase 3</b><small>2339 Teilnehmer</small></div><div><span class="tag">Studie</span><h3>Retatrutid · TRIUMPH-1</h3><p>Die große Phase-3-Studie: wer teilgenommen hat, was gemessen wurde, welche Nebenwirkungen auftraten.</p></div></div>
+      <div class="lib-c"><div class="lib-ph b"><b>GHK-Cu</b><small>Kupfer-Peptid</small></div><div><span class="tag t">Übersicht</span><h3>GHK-Cu</h3><p>Was neue Gendaten über das Kupfer-Peptid und seine Effekte auf Haut und Gewebe zeigen.</p></div></div>
+      <div class="lib-c"><div class="lib-ph c"><b>News</b><small>Zulassung</small></div><div><span class="tag t">News</span><h3>Retatrutid: Zulassungsantrag 2027</h3><p>Was der geplante FDA-Antrag bedeutet und wann es frühestens so weit sein könnte.</p></div></div>
+    </div>
+    <p class="note reveal">Kinetic fasst veröffentlichte Forschung zusammen. Wir geben keine Empfehlungen zur Anwendung oder Dosierung. Viele Peptide sind nicht als Medikament zugelassen.</p>
+  </div>
+</section>
+
+<section id="tracking">
+  <div class="wrap split rev">
+    <div class="reveal">
+      <div class="kick">02 · Einnahme-Tracking</div>
+      <h2>Nie wieder überlegen,<br>ob heute dran war.</h2>
+      <p class="sub">Dein Einnahme-Log, gebaut für Wochenrhythmen statt für tägliche Pillen.</p>
+      <ul class="ticks">
+        <li><b>Deine Wochentage</b> – zum Beispiel Montag und Donnerstag, frei wählbar</li>
+        <li><b>„Heute fällig“</b> auf dem Home-Screen und als Push-Erinnerung zu deiner Uhrzeit</li>
+        <li><b>Mengen in mg und IU</b> – umgerechnet nach deiner eigenen Mischung</li>
+        <li><b>Notizen</b> zu Verträglichkeit und Nebenwirkungen bei jeder Einnahme</li>
+        <li><b>Wochenrückblick</b> jeden Sonntag: Gewicht und Einnahmen auf einen Blick</li>
+      </ul>
+    </div>
+    <div class="phone solo crop reveal"><img src="img/einnahme.webp" alt="Einnahme-Tracking in Kinetic" width="1170" height="1290" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="fortschritt">
   <div class="wrap">
     <div class="reveal">
-      <div class="kick">Was Kinetic kann</div>
-      <h2>Weniger raten.<br>Mehr sehen.</h2>
-      <p class="sub">Die Waage schwankt jeden Tag. Kinetic zeigt dir, wohin es wirklich geht.</p>
+      <div class="kick">03 · Dein Verlauf</div>
+      <h2>Die Waage schwankt.<br>Der Trend nicht.</h2>
+      <p class="sub">Sieh, was die Einnahmen mit deinem Körper machen, statt jeden Morgen zu raten.</p>
     </div>
     <div class="grid">
       <div class="f reveal"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c4 0 5 4 9 5s5 4 9 5"/><circle cx="21" cy="17" r="1.5" fill="currentColor"/></svg></div>
-        <h3>Trend statt Zickzack</h3><p>Ein geglätteter Verlauf über deine Tageswerte. Wasser und Salz bringen dich nicht mehr aus dem Konzept.</p></div>
+        <h3>Trend statt Zickzack</h3><p>Ein geglätteter Verlauf über deine Tageswerte, täglich, wöchentlich oder monatlich.</p></div>
       <div class="f reveal"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-        <h3>Prognose zum Ziel</h3><p>Bei deinem aktuellen Tempo siehst du, wann du dein Zielgewicht ungefähr erreichst. Jeden Tag neu berechnet.</p></div>
-      <div class="f reveal"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
-        <h3>Einnahmen im Griff</h3><p>Leg deine Wochentage fest, hak ab und bekomm eine Erinnerung, wenn es fällig ist. Plus Rückblick jeden Sonntag.</p></div>
+        <h3>Prognose zum Ziel</h3><p>Bei deinem Tempo siehst du, wann du dein Zielgewicht ungefähr erreichst.</p></div>
+      <div class="f reveal"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
+        <h3>Form-Fotos</h3><p>Wöchentliche Erinnerung und Vorher-Nachher-Vergleich. Die Fotos bleiben nur auf deinem iPhone.</p></div>
       <div class="f reveal"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg></div>
-        <h3>Teilbare Erfolge</h3><p>Meilensteine alle 5 kg und eine Share-Karte, die du gern postest. Mit oder ohne Fotos.</p></div>
+        <h3>Meilensteine &amp; Share-Karte</h3><p>Alle 5 kg ein kurzer Moment und eine Karte, die du gern postest.</p></div>
     </div>
   </div>
 </section>
@@ -183,7 +257,7 @@ body > .wrap:first-of-type { overflow-x:clip; }
   <div class="cta reveal">
     <div class="kick">Warteliste</div>
     <h2>Sei dabei, wenn es losgeht.</h2>
-    <p class="sub">Kinetic läuft gerade nur mit Einladungscode. Trag dich ein und du bekommst Bescheid, sobald neue Plätze frei sind.</p>
+    <p class="sub">Kinetic läuft gerade nur mit Einladungscode. Trag dich ein und du bekommst Bescheid, sobald neue Plätze frei sind und neue Studien dazukommen.</p>
     <form class="wl" data-src="cta" novalidate>
       <input type="text" name="name" placeholder="Vorname (optional)" autocomplete="given-name" aria-label="Vorname" style="flex:0 1 180px">
       <input type="email" name="email" placeholder="Deine E-Mail" autocomplete="email" required aria-label="E-Mail">
@@ -196,7 +270,7 @@ body > .wrap:first-of-type { overflow-x:clip; }
 
   <footer>
     <div>© 2026 Kinetic</div>
-    <nav><a href="../">Zur App (Einladung)</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
+    <nav><a href="#studies">Studies</a><a href="#tracking">Tracking</a><a href="../">Zur App (Einladung)</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
   </footer>
 </div>
 
