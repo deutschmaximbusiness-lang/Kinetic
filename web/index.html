@@ -93,14 +93,14 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 .stage::after { content:""; position:absolute; left:50%; top:50%; width:70%; height:60%; transform:translate(-50%,-50%); border-radius:50%; background:var(--mint); filter:blur(130px); opacity:.16; z-index:-1; }
 .iph { --w:270px; position:absolute; width:var(--w); aspect-ratio:1170/2532; border-radius:calc(var(--w) * .17); padding:calc(var(--w) * .012);
   background:linear-gradient(135deg,#6B6E74 0%,#2B2D31 18%,#1A1B1E 50%,#3A3C41 82%,#7A7D83 100%);
-  transform-style:preserve-3d;
+  transform-style:preserve-3d; backface-visibility:hidden; will-change:transform;
   box-shadow: 1px 1px 0 #3a3c40, 2px 2px 0 #333539, 3px 3px 0 #2d2f33, 4px 4px 0 #28292d, 5px 5px 0 #232427, 6px 6px 0 #1e1f22, 7px 7px 0 #1a1b1d,
     18px 40px 50px rgba(0,0,0,.55), 40px 90px 120px rgba(0,0,0,.45); }
 .iph::before, .iph::after { content:""; position:absolute; background:linear-gradient(90deg,#55585e,#2a2c30); border-radius:3px; }
 .iph::before { left:-3px; top:22%; width:4px; height:8%; box-shadow:0 calc(var(--w) * .2) 0 #3a3c41; }
 .iph::after { right:-3px; top:28%; width:4px; height:13%; }
 .iph-scr { position:relative; width:100%; height:100%; border-radius:calc(var(--w) * .155); overflow:hidden; background:#000; padding:calc(var(--w) * .028); }
-.iph-scr img { display:block; width:100%; height:100%; object-fit:cover; border-radius:calc(var(--w) * .13); }
+.iph-scr img { backface-visibility:hidden; display:block; width:100%; height:100%; object-fit:cover; border-radius:calc(var(--w) * .13); }
 .iph-scr::before { content:""; position:absolute; top:calc(var(--w) * .058); left:50%; transform:translateX(-50%); width:31%; height:calc(var(--w) * .09); background:#000; border-radius:99px; z-index:2; }
 .iph-scr::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3;
   background:linear-gradient(115deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.03) 28%, transparent 40%); }
@@ -116,6 +116,18 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 .split .stage { height:620px; }
 .split .iph { left:50%; top:20px; margin-left:calc(var(--w) / -2); transform:rotateX(12deg) rotateY(-16deg) rotateZ(7deg); }
 .split.rev .iph { transform:rotateX(12deg) rotateY(16deg) rotateZ(-7deg); }
+.demo { text-align:center; }
+.demo .sub { margin:0 auto; }
+.demo-box { display:flex; justify-content:center; margin-top:44px; }
+.demo-scale { width:424px; transform-origin:top center; }
+.iph.flat { position:relative; --w:424px; aspect-ratio:424/878; transform:none; box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 50px 120px rgba(0,0,0,.6), 0 0 120px rgba(61,220,151,.12); }
+.iph.flat .iph-scr { padding:calc(var(--w) * .028); }
+.iph.flat iframe { display:block; width:390px; height:844px; border:0; border-radius:calc(var(--w) * .13); background:#0E1014; transform-origin:top left; }
+.demo-hint { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:26px; }
+.demo-hint span { font-size:14px; color:var(--muted); background:var(--card); border:1px solid var(--line); padding:8px 12px; border-radius:99px; }
+.demo-hint a { color:var(--mint); font-weight:700; font-size:14px; padding:8px 4px; text-decoration:none; }
+.demo-link { display:inline-block; margin-top:18px; color:var(--mint); font-weight:700; text-decoration:none; }
+.demo-link:hover { text-decoration:underline; }
 .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
 .chips span { font-size:14px; font-weight:600; padding:7px 12px; border-radius:99px; background:rgba(255,255,255,.05); border:1px solid var(--line); }
 .chips span:last-child { color:var(--mint); border-color:rgba(61,220,151,.25); }
@@ -159,7 +171,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="img/mark.svg" alt=""><b>kinetic<span>.</span></b></a>
-    <a class="btn ghost" href="#warteliste">Warteliste</a>
+    <span style="display:flex;gap:10px"><a class="btn ghost" href="#demo">Demo</a><a class="btn ghost" href="#warteliste">Warteliste</a></span>
   </nav>
 
   <header class="hero">
@@ -175,6 +187,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
         <label class="consent"><input type="checkbox" name="ok" required> <span>Ich möchte per E-Mail informiert werden, wenn Kinetic startet. Abmelden geht jederzeit. <a href="datenschutz.html">Datenschutz</a></span></label>
         <div class="msg" role="status"></div>
       </form>
+      <a class="demo-link" href="#demo">▶ Live-Demo ausprobieren</a>
     </div>
     <div class="stage">
       <div class="iph back"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/chart.webp" alt="Kinetic Chart mit Trend und Prognose" width="1170" height="2532" loading="lazy"></div></div>
@@ -182,6 +195,18 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
     </div>
   </header>
 </div>
+
+<section id="demo" class="demo">
+  <div class="wrap reveal">
+    <div class="kick">Live-Demo</div>
+    <h2>Probier Kinetic aus.<br>Direkt hier.</h2>
+    <p class="sub">Das ist die echte App mit Beispieldaten. Tippe dich durch Home, Chart, Einnahme, Fotos und Studies. Nichts wird gespeichert.</p>
+    <div class="demo-box"><div class="demo-scale" id="demoScale">
+      <div class="iph flat"><div class="iph-scr"><iframe id="demoFrame" title="Kinetic Live-Demo" data-src="../?showcase" loading="lazy"></iframe></div></div>
+    </div></div>
+    <div class="demo-hint"><span>Tippe auf die Tabs unten</span><span>Öffne eine Studie</span><span>Trag ein Gewicht ein</span><a href="../?showcase" target="_blank" rel="noopener">Im Vollbild öffnen →</a></div>
+  </div>
+</section>
 
 <section id="studies">
   <div class="wrap split">
@@ -321,6 +346,12 @@ function tick() {
   cd.innerHTML = u.join(''); setTimeout(tick, 1000);
 }
 tick();
+
+// Live-Demo: an Bildschirmbreite anpassen und erst laden, wenn sie in Sicht kommt
+const ds = document.getElementById('demoScale'), df = document.getElementById('demoFrame');
+function fitDemo() { const k = Math.min(1, (document.documentElement.clientWidth - 32) / 424, Math.max(.6, (innerHeight - 70) / 878)); ds.style.transform = `scale(${k})`; ds.style.marginBottom = `${(k - 1) * 878}px`; }
+fitDemo(); addEventListener('resize', fitDemo);
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { df.src = df.dataset.src; o.disconnect(); } }, { rootMargin: '400px' }).observe(df);
 
 const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));

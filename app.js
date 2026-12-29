@@ -32,12 +32,15 @@ let S = structuredClone(DEFAULT_STATE);
 let photos = [];           // { id, date, phase, blob, url }
 const ui = { tab: 'heute', tf: 'D', range: 'all', phase: 'Alle', wissen: 'studien', sel: null, sheet: null, ob: { goal: 'lose', dose: true }, share: { photos: false, compound: false } };
 
+// Vorschau für die Website (?showcase): Demo-Daten, kein Login, nichts wird gespeichert oder gesendet
+const SHOWCASE = new URLSearchParams(location.search).has('showcase');
+
 /* ---------- Speicher (IndexedDB) ---------- */
 const DB = {
   db: null,
   open() {
     return new Promise((res, rej) => {
-      const r = indexedDB.open('kinetic', 1);
+      const r = indexedDB.open(SHOWCASE ? 'kinetic-showcase' : 'kinetic', 1);
       r.onupgradeneeded = () => {
         const d = r.result;
         if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
@@ -226,6 +229,7 @@ const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4); const b = atob
 const Push = {
   // Gerät beim Server anmelden (Abo erstellen oder erneuern)
   async subscribe() {
+    if (SHOWCASE) throw new Error('showcase');
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
@@ -535,7 +539,7 @@ const tgLink = () => {
 const waIcon = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
 const tgIcon = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.8.8s.6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.4l-.4 4.1-1.5-4.8 10.6-6.7-8.7 7.4z"/></svg>';
 const msgIcon = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
-const hasContact = () => !!(waLink() || tgLink());
+const hasContact = () => !SHOWCASE && !!(waLink() || tgLink());
 const contactCard = () => hasContact() ? `<button class="card contact-card" data-a="contact">
     <span class="wa-ic">${msgIcon}</span>
     <span class="ct-txt"><b>Retatrutid leer?</b><span>Maxim per ${[waLink() && 'WhatsApp', tgLink() && 'Telegram'].filter(Boolean).join(' oder ')}</span></span>
@@ -1076,6 +1080,11 @@ async function loadLib() {
   if (lib.state === 'loading') return;
   lib.state = 'loading';
   try {
+    if (SHOWCASE) {
+      const r = await fetch('content/demo-lib.json', { cache: 'no-cache' });
+      lib = { state: 'ok', items: (await r.json()).map(x => ({ ...x, image: libImg(x.image) })) };
+      return;
+    }
     if (Cloud.user) {
       const { data, error } = await Cloud.sb.from('library').select('id, type, title, date, link, population, body, pinned, image')
         .eq('published', true).order('pinned', { ascending: false }).order('date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
@@ -1185,7 +1194,7 @@ function sheetHTML() {
         <div class="setting"><div><b>Backup sichern</b><small>${S.lastBackup ? 'Letztes: ' + esc(backupAgo()) : 'Noch nie gesichert'} · inkl. Fotos</small></div><button class="btn small ghost" data-a="export">Sichern</button></div>
         <div class="setting"><div><b>Backup wiederherstellen</b><small>ersetzt die aktuellen Daten</small></div><button class="btn small ghost" data-a="import">Laden</button></div>
       </div>
-      ${!Cloud.on || Cloud.profile?.is_admin || ui.demo ? `<div class="card tight">
+      ${!SHOWCASE && (!Cloud.on || Cloud.profile?.is_admin || ui.demo) ? `<div class="card tight">
         <div class="setting"><div><b>Demo-Daten (Test)</b><small>12 Wochen Beispieldaten anzeigen. Deine echten Daten bleiben unverändert.</small></div>
           <button class="switch ${ui.demo ? 'on' : ''}" role="switch" aria-checked="${!!ui.demo}" aria-label="Demo-Daten" data-a="demo"></button></div>
       </div>` : ''}
@@ -1332,7 +1341,7 @@ document.addEventListener('focusout', () => setTimeout(() => { if (renderPending
 
 function render() {
   const app = document.getElementById('app');
-  if (isIOS() && !isStandalone() && !ui.instSkip && !Cloud.user) {
+  if (!SHOWCASE && isIOS() && !isStandalone() && !ui.instSkip && !Cloud.user) {
     app.innerHTML = screenInstall();
     document.getElementById('tabs').innerHTML = '';
   } else if (Cloud.on && !Cloud.user && !ui.offline) {
@@ -1346,7 +1355,7 @@ function render() {
     const map = { heute: screenHeute, chart: screenChart, einnahme: screenEinnahme, fotos: screenFotos, wissen: screenWissen };
     app.innerHTML = map[ui.tab]();
     if (ui.dir) { app.firstElementChild?.classList.add('in-' + ui.dir); ui.dir = null; }
-    if (ui.demo) app.firstElementChild?.insertAdjacentHTML('afterbegin', '<button class="demo-pill" data-a="demo">Demo-Daten aktiv · beenden</button>');
+    if (ui.demo && !SHOWCASE) app.firstElementChild?.insertAdjacentHTML('afterbegin', '<button class="demo-pill" data-a="demo">Demo-Daten aktiv · beenden</button>');
     const tabs = tabList();
     const newCount = unseen().length;
     document.getElementById('tabs').innerHTML = tabs.map(([k, l, ic]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-current="${ui.tab === k ? 'page' : 'false'}">${k === 'wissen' && newCount ? `<span class="tab-dot" aria-label="${newCount} neu"></span>` : ''}${ic}${l}</button>`).join('');
@@ -2125,6 +2134,7 @@ document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-a]');
   if (!el || el.disabled) return;
   const fn = A[el.dataset.a];
+  if (SHOWCASE && ['demo', 'export', 'import', 'reset', 'logout', 'delete-account', 'contact'].includes(el.dataset.a)) { toast('In der Vorschau nicht verfügbar'); return; }
   if (fn) fn(el, ev);
 });
 
@@ -2220,7 +2230,7 @@ async function enterDemo() {
     makeDemoPhoto('dp4', t, 'Während Reta', 128)
   ]);
   ui.demo = true;
-  try { localStorage.setItem('kinetic-demo', '1'); } catch (e) { /* egal */ }
+  if (!SHOWCASE) try { localStorage.setItem('kinetic-demo', '1'); } catch (e) { /* egal */ }
 }
 function exitDemo() {
   photos.forEach(p => URL.revokeObjectURL(p.url));
@@ -2237,6 +2247,19 @@ function hideSplash() {
   setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 400); }, Math.max(0, 900 - (Date.now() - splashStart)));
 }
 (async function init() {
+  if (SHOWCASE) {
+    document.documentElement.style.setProperty('--safe-t', '50px');
+    document.documentElement.style.setProperty('--safe-b', '18px');
+    try { await DB.open(); } catch (e) { /* egal, wird nicht gebraucht */ }
+    await enterDemo();
+    S.doses.forEach(d => { d.mg = 2; d.note = d.note.replace(/Übelkeit 2\/10/, 'leichte Übelkeit'); });
+    ui.instSkip = true;
+    const qt = new URLSearchParams(location.search).get('tab');
+    if (qt && ['heute', 'chart', 'einnahme', 'fotos', 'wissen'].includes(qt)) ui.tab = qt;
+    loadLib().then(() => render());
+    render(); hideSplash();
+    return;
+  }
   try {
     Cloud.init();
     await DB.open();
