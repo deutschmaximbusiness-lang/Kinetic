@@ -98,6 +98,20 @@ Deno.serve(async (req) => {
   if (req.headers.get("x-cron-secret") !== c.cron_secret) return json(401, { error: "forbidden" });
   const { data: subs } = await admin.from("push_subscriptions").select("*");
   if (!subs?.length) return json(200, { checked: 0 });
+
+  // 0) Fällige Nachrichten an alle (im Dashboard geplant)
+  const { data: due } = await admin.from("broadcasts").select("*").is("sent_at", null).lte("send_at", new Date().toISOString());
+  const bcast: unknown[] = [];
+  for (const b of due || []) {
+    if (body.dry) { bcast.push({ id: b.id, would_send: subs.length }); continue; }
+    // zuerst als verschickt markieren (nur wenn noch offen): so geht nie etwas doppelt raus
+    const { data: claimed } = await admin.from("broadcasts").update({ sent_at: new Date().toISOString() }).eq("id", b.id).is("sent_at", null).select("id");
+    if (!claimed?.length) continue;
+    let ok = 0;
+    for (const s of subs) if ((await send(s, { title: b.title, body: b.body, url: b.url, tag: "kinetic-news-" + b.id })) === "ok") ok++;
+    await admin.from("broadcasts").update({ sent_count: ok }).eq("id", b.id);
+    bcast.push({ id: b.id, sent: ok });
+  }
   const ids = [...new Set(subs.map((s) => s.user_id))];
   const { data: states } = await admin.from("user_state").select("user_id, state").in("user_id", ids);
   const byUser = new Map((states || []).map((s) => [s.user_id, s.state]));
@@ -144,5 +158,5 @@ Deno.serve(async (req) => {
       }
     }
   }
-  return json(200, { checked: subs.length, results: out });
+  return json(200, { checked: subs.length, broadcasts: bcast, results: out });
 });

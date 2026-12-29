@@ -61,6 +61,8 @@ tr:last-child td { border-bottom: 0; }
 .new-code.show { display: block; animation: in .3s ease; }
 .new-code .big { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 22px; font-weight: 700; color: var(--lime); letter-spacing: .04em; margin: 4px 0 10px; }
 .lib-list { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow: auto; }
+.bc-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.bc-it { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--card2); }
 .lib-it { text-align: left; padding: 12px; border-radius: 12px; border: 1px solid transparent; background: var(--card2); display: flex; flex-direction: column; gap: 3px; }
 .lib-it:hover { border-color: var(--line); }
 .lib-it.on { border-color: var(--lime); }
@@ -99,7 +101,7 @@ tr:last-child td { border-bottom: 0; }
 const C = window.KINETIC_CONFIG;
 const APP_URL = location.href.replace(/admin\.html.*$/, '');
 const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'kinetic-admin-auth' } });
-const st = { tab: 'codes', codes: [], lib: [], sel: null, newCode: null, me: null, loading: true, wa: '', tg: '' };
+const st = { tab: 'codes', codes: [], lib: [], sel: null, newCode: null, me: null, loading: true, wa: '', tg: '', bc: [] };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ago = t => {
@@ -156,6 +158,10 @@ function loginView(msg = '') {
 }
 
 /* ---------- Daten ---------- */
+async function loadBc() {
+  const { data } = await sb.from('broadcasts').select('*').order('send_at', { ascending: false }).limit(20);
+  st.bc = data || [];
+}
 async function loadCodes() {
   const { data, error } = await sb.rpc('admin_codes');
   if (error) throw error;
@@ -239,6 +245,19 @@ function codesView(reg, active7) {
         </form>
         <p class="small muted" style="margin:12px 0 0">Erscheint als „Retatrutid leer?“ im Tab Einnahme und in den Einstellungen und öffnet eine eigene Seite mit WhatsApp und Telegram. Nur für angemeldete Nutzer sichtbar. Ein Feld leer lassen = diesen Weg ausblenden.</p>
       </div>
+      <div class="card">
+        <h2>Push an alle</h2>
+        <form id="bf">
+          <div class="field"><label for="bt">Titel</label><input id="bt" value="Kinetic" maxlength="60"></div>
+          <div class="field"><label for="bb">Nachricht</label><textarea id="bb" style="min-height:80px" maxlength="180" required></textarea></div>
+          <div class="field"><label for="bw">Senden am</label><input id="bw" type="datetime-local" required></div>
+          <button class="btn ghost full" id="bbtn">Planen</button>
+        </form>
+        <div class="bc-list">${st.bc.map(b => `<div class="bc-it">
+          <div><b>${esc(b.title)}</b> · <span class="small">${esc(b.body)}</span><br><small class="muted">${b.sent_at ? `Gesendet ${new Date(b.sent_at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })} · an ${b.sent_count ?? 0} Geräte` : `Geplant für ${new Date(b.send_at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}`}</small></div>
+          ${b.sent_at ? '' : `<button class="btn danger sm" data-bdel="${b.id}">Löschen</button>`}</div>`).join('') || '<div class="small muted" style="margin-top:12px">Nichts geplant.</div>'}</div>
+        <p class="small muted" style="margin:12px 0 0">Geht an alle Geräte mit aktivierten Mitteilungen, bis zu 10 Minuten nach dem gewählten Zeitpunkt.</p>
+      </div>
       </div>
       <div class="card">
         <h2>Nutzer</h2>
@@ -275,6 +294,20 @@ function bindCodes() {
     if (error) return toast('Fehler: ' + error.message);
     st.wa = v; st.tg = t; render(); toast(v || t ? 'Gespeichert' : 'Kontakt ausgeblendet');
   };
+  $('bf').onsubmit = async e => {
+    e.preventDefault();
+    const when = new Date($('bw').value);
+    if (isNaN(when)) return toast('Zeitpunkt fehlt');
+    const { error } = await sb.from('broadcasts').insert({ title: $('bt').value.trim() || 'Kinetic', body: $('bb').value.trim(), send_at: when.toISOString() });
+    if (error) return toast('Fehler: ' + error.message);
+    await loadBc(); render(); toast('Geplant');
+  };
+  document.querySelectorAll('[data-bdel]').forEach(el => el.onclick = async () => {
+    if (!confirm('Geplante Nachricht löschen?')) return;
+    const { error } = await sb.from('broadcasts').delete().eq('id', el.dataset.bdel).is('sent_at', null);
+    if (error) return toast('Fehler: ' + error.message);
+    await loadBc(); render(); toast('Gelöscht');
+  });
   document.querySelectorAll('[data-toggle]').forEach(el => el.onclick = async () => {
     const off = el.dataset.off === '1';
     if (off && !confirm('Code sperren? Die Person wird sofort abgemeldet und kommt nicht mehr rein. Ihre Daten bleiben erhalten.')) return;
@@ -310,6 +343,7 @@ function libView() {
           </div>
           <div class="field"><label for="eti">Titel</label><input id="eti" value="${esc(it.title)}" required></div>
           <div class="field"><label for="el">Link zur Quelle (optional)</label><input id="el" value="${esc(it.link || '')}" placeholder="https://…"></div>
+          <div class="field"><label for="ei">Bild (optional)</label><input id="ei" value="${esc(it.image || '')}" placeholder="https://… oder content/img/name.svg"></div>
           <div class="field" id="epw" style="${it.type === 'studie' ? '' : 'display:none'}"><label for="ep">Wer wurde untersucht?</label><input id="ep" value="${esc(it.population || '')}" placeholder="z. B. 2339 Erwachsene mit Adipositas"></div>
           <div class="field"><label for="eb">Text</label><textarea id="eb">${esc(it.body)}</textarea></div>
           <p class="hint">Leerzeile = neuer Absatz · <b>**fett**</b> · Zeile mit „- “ = Aufzählung · Links werden automatisch klickbar</p>
@@ -331,17 +365,18 @@ function bindLib() {
   });
   if (!$('esave')) return;
   const prev = () => {
-    const type = $('et').value, link = $('el').value.trim(), who = $('ep').value.trim();
+    const type = $('et').value, link = $('el').value.trim(), who = $('ep').value.trim(), img = $('ei').value.trim();
     $('epw').style.display = type === 'studie' ? '' : 'none';
     $('prev').innerHTML = `<div class="small muted">${type === 'studie' ? 'Studie' : 'Text'}</div><h3>${esc($('eti').value || 'Titel')}</h3>
+      ${img ? `<img src="${esc(img)}" alt="" style="width:100%;border-radius:12px;margin:4px 0 10px">` : ''}
       ${type === 'studie' && who ? `<p class="small muted"><b>Untersucht:</b> ${esc(who)}</p>` : ''}${richText($('eb').value)}
       ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener">Quelle öffnen →</a></p>` : ''}`;
   };
-  ['et', 'eti', 'el', 'ep', 'eb', 'ed'].forEach(id => $(id).addEventListener('input', () => { dirty = true; prev(); }));
+  ['et', 'eti', 'el', 'ei', 'ep', 'eb', 'ed'].forEach(id => $(id).addEventListener('input', () => { dirty = true; prev(); }));
   prev();
   $('esave').onclick = async () => {
     const row = {
-      type: $('et').value, title: $('eti').value.trim(), date: $('ed').value || null, link: $('el').value.trim() || null,
+      type: $('et').value, title: $('eti').value.trim(), date: $('ed').value || null, link: $('el').value.trim() || null, image: $('ei').value.trim() || null,
       population: $('et').value === 'studie' ? ($('ep').value.trim() || null) : null, body: $('eb').value.trim(),
       published: $('epub').checked, pinned: $('epin').checked, updated_at: new Date().toISOString()
     };
@@ -370,7 +405,7 @@ async function boot() {
       st.me = data && data[0];
     }
     if (!st.me?.is_admin) { await sb.auth.signOut(); return loginView(st.me ? 'Dieser Code hat keine Admin-Rechte.' : ''); }
-    await Promise.all([loadCodes(), loadLib(), loadSettings()]);
+    await Promise.all([loadCodes(), loadLib(), loadSettings(), loadBc()]);
     render();
   } catch (e) { loginView('Fehler: ' + (e.message || e)); }
 }

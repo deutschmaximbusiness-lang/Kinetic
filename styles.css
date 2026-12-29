@@ -665,3 +665,7 @@ button.contact-card { width: 100%; text-align: left; }
 @keyframes msPop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes msBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-120px) scale(.6); } }
 @media (prefers-reduced-motion: reduce) { .ms-ic, .ms-big, .ms-burst i { animation: none; } .ms-burst { display: none; } }
+/* Bilder in Studies */
+.lib-item.has-img { padding-top: 0; overflow: hidden; }
+.lib-img { display: block; width: calc(100% + 36px); margin: 0 -18px 4px; aspect-ratio: 16/9; object-fit: cover; background: #0F1418; }
+.lib-img.big { width: 100%; margin: 0 0 4px; border-radius: 16px; }

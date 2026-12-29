@@ -183,6 +183,9 @@ function checkMilestones() {
 /* ---------- Neu in Kinetic (Update-Fenster) ----------
    Bei jedem Update oben einen Eintrag ergänzen (neueste zuerst). v = Datum, eindeutig. */
 const CHANGELOG = [
+  { v: '2026-12-30', items: [
+    ['book', 'Neu in Studies: MOTS-c', 'Das Peptid aus den Mitochondrien: was die Studien zeigen, was offen ist und wie der rechtliche Stand ist. Tippe zum Lesen.', 'l60d06044-5acf-4de3-a4a3-3253fa707e1d']
+  ] },
   { v: '2026-12-13', items: [
     ['trend', 'Trend statt Zickzack', 'Im Chart siehst du jetzt den geglätteten Trend als Linie und deine Tageswerte als Punkte. Schwankungen durch Wasser sind damit kein Schreck mehr.'],
     ['check', 'Prognose zum Ziel', 'Bei deinem aktuellen Tempo zeigt Kinetic, wann du dein Zielgewicht ungefähr erreichst. Wird jeden Tag neu berechnet.'],
@@ -1074,11 +1077,11 @@ async function loadLib() {
   lib.state = 'loading';
   try {
     if (Cloud.user) {
-      const { data, error } = await Cloud.sb.from('library').select('id, type, title, date, link, population, body, pinned')
+      const { data, error } = await Cloud.sb.from('library').select('id, type, title, date, link, population, body, pinned, image')
         .eq('published', true).order('pinned', { ascending: false }).order('date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false });
       if (error) throw error;
       const items = data.map(x => ({ id: 'l' + x.id, title: x.title, type: x.type === 'studie' ? 'study' : 'text', date: x.date || '',
-        link: x.link ? (/^https?:\/\//i.test(x.link) ? x.link : 'https://' + x.link) : '', who: x.population || '', body: x.body || '', pinned: !!x.pinned }));
+        link: x.link ? (/^https?:\/\//i.test(x.link) ? x.link : 'https://' + x.link) : '', who: x.population || '', body: x.body || '', pinned: !!x.pinned, image: libImg(x.image) }));
       items.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));   // Angepinntes immer oben
       lsSet('kinetic-lib', JSON.stringify(items));
       lib = { state: 'ok', items };
@@ -1126,6 +1129,8 @@ function newLibCard() {
     <span class="nl-txt"><span class="nl-kick">Neu in Studies${n.length > 1 ? ` · ${n.length}` : ''}</span><b>${esc(it.title)}</b></span>
     <span class="ct-go">›</span></button>`;
 }
+// Bild-URL: absolute http(s)-URL oder relativer Pfad im App-Ordner
+function libImg(u) { u = (u || '').trim(); if (!u) return ''; return /^https:\/\//i.test(u) || /^[\w./-]+$/.test(u) ? u : ''; }
 function screenWissen() {
   if (lib.state === 'idle') loadLib();
   const f = ui.libFilter || 'all';
@@ -1137,7 +1142,8 @@ function screenWissen() {
   else if (!items.length) body = `<div class="empty">${lib.items.length ? 'In dieser Kategorie gibt es noch nichts.' : 'Hier erscheinen bald Texte und Studien.'}</div>`;
   else body = items.map(it => {
     const preview = it.body.replace(/\*\*/g, '').replace(/\s+/g, ' ').slice(0, 140);
-    return `<button class="card lib-item${it.pinned ? ' pinned' : ''}" data-a="lib-open" data-v="${it.id}">
+    return `<button class="card lib-item${it.pinned ? ' pinned' : ''}${it.image ? ' has-img' : ''}" data-a="lib-open" data-v="${it.id}">
+      ${it.image ? `<img class="lib-img" src="${esc(it.image)}" alt="" loading="lazy">` : ''}
       <div class="row" style="gap:8px">${it.pinned ? `<span class="lib-pin">${I.pin} Angepinnt</span>` : ''}<span class="lib-type ${it.type}">${it.type === 'study' ? 'Studie' : 'Text'}</span>${it.date ? `<span class="sub">${esc(libDate(it.date))}</span>` : ''}</div>
       <h3>${esc(it.title)}</h3>
       ${it.who ? `<div class="lib-who">${esc(it.who)}</div>` : ''}
@@ -1284,6 +1290,7 @@ function sheetHTML() {
     if (!it) { ui.sheet = null; return ''; }
     body = `<div class="row" style="gap:8px"><span class="lib-type ${it.type}">${it.type === 'study' ? 'Studie' : 'Text'}</span>${it.date ? `<span class="sub">${esc(libDate(it.date))}</span>` : ''}</div>
       <h2 style="margin-top:-4px">${esc(it.title)}</h2>
+      ${it.image ? `<img class="lib-img big" src="${esc(it.image)}" alt="">` : ''}
       ${it.who ? `<div class="lib-box"><div class="label">Wer wurde untersucht</div><div>${esc(it.who)}</div></div>` : ''}
       ${it.body ? `<div class="reader">${richText(it.body)}</div>` : ''}
       ${it.link ? `<a class="btn ghost" href="${esc(it.link)}" target="_blank" rel="noopener">${I.ext} Quelle öffnen</a>` : ''}`;
