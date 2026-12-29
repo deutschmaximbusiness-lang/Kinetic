@@ -339,7 +339,7 @@ const I = {
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   eq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>',
-  logo: '<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="translate(14 0) skewX(-10)"><rect x="14" y="72" width="16" height="28" rx="4" fill="#fff" fill-opacity=".9"/><rect x="38" y="56" width="16" height="44" rx="4" fill="#fff" fill-opacity=".9"/><rect x="62" y="38" width="16" height="62" rx="4" fill="#fff" fill-opacity=".9"/><rect x="86" y="18" width="16" height="82" rx="4" fill="#3DDC97"/></g></svg>'
+  logo: '<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="klg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2FC488"/><stop offset="1" stop-color="#7AF5C1"/></linearGradient></defs><g transform="translate(14 0) skewX(-10)"><rect x="14" y="72" width="16" height="28" rx="4.5" fill="#fff" fill-opacity=".32"/><rect x="38" y="56" width="16" height="44" rx="4.5" fill="#fff" fill-opacity=".55"/><rect x="62" y="38" width="16" height="62" rx="4.5" fill="#fff" fill-opacity=".82"/><rect x="86" y="18" width="16" height="82" rx="4.5" fill="url(#klg)" style="filter:drop-shadow(0 0 6px rgba(61,220,151,.55))"/></g></svg>'
 };
 const brand = (big = false) => `<div class="brand${big ? ' big' : ''}">${I.logo}<span>kinetic<span class="lime">.</span></span></div>`;
 
