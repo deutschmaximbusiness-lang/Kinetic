@@ -101,7 +101,7 @@ tr:last-child td { border-bottom: 0; }
 const C = window.KINETIC_CONFIG;
 const APP_URL = location.href.replace(/admin\.html.*$/, '');
 const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'kinetic-admin-auth' } });
-const st = { tab: 'codes', codes: [], lib: [], sel: null, newCode: null, me: null, loading: true, wa: '', tg: '', bc: [] };
+const st = { tab: 'codes', codes: [], lib: [], sel: null, newCode: null, me: null, loading: true, wa: '', tg: '', bc: [], wl: [] };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ago = t => {
@@ -158,6 +158,10 @@ function loginView(msg = '') {
 }
 
 /* ---------- Daten ---------- */
+async function loadWl() {
+  const { data } = await sb.from('waitlist').select('*').order('created_at', { ascending: false });
+  st.wl = data || [];
+}
 async function loadBc() {
   const { data } = await sb.from('broadcasts').select('*').order('send_at', { ascending: false }).limit(20);
   st.bc = data || [];
@@ -259,10 +263,17 @@ function codesView(reg, active7) {
         <p class="small muted" style="margin:12px 0 0">Geht an alle Geräte mit aktivierten Mitteilungen, bis zu 10 Minuten nach dem gewählten Zeitpunkt.</p>
       </div>
       </div>
+      <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
       <div class="card">
         <h2>Nutzer</h2>
         ${st.codes.length ? `<table><thead><tr><th>Name</th><th>Code</th><th>Status</th><th>Letzter Login</th><th>Letzte Daten</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty">Noch keine Codes.</div>'}
         <p class="small muted" style="margin:14px 0 0">Gesundheitsdaten der Nutzer siehst du hier bewusst nicht, nur ob und wann jemand die App benutzt.</p>
+      </div>
+      <div class="card">
+        <div class="bar" style="margin:0 0 12px"><h2 style="margin:0">Warteliste · ${st.wl.length}</h2>${st.wl.length ? '<button class="btn ghost sm" id="wlcopy">Alle E-Mails kopieren</button>' : ''}</div>
+        ${st.wl.length ? `<table><thead><tr><th>E-Mail</th><th>Vorname</th><th>Eingetragen</th><th></th></tr></thead><tbody>${st.wl.map(w => `<tr><td>${esc(w.email)}</td><td>${esc(w.first_name || '–')}</td><td class="small">${new Date(w.created_at).toLocaleDateString('de-DE')}</td><td><button class="btn danger sm" data-wldel="${w.id}">Entfernen</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">Noch niemand eingetragen. Website: <a href="web/" target="_blank">web/</a></div>'}
+        <p class="small muted" style="margin:14px 0 0">Wer sich austragen will, schreibt dir: dann hier entfernen.</p>
+      </div>
       </div>
     </div>`;
 }
@@ -294,6 +305,13 @@ function bindCodes() {
     if (error) return toast('Fehler: ' + error.message);
     st.wa = v; st.tg = t; render(); toast(v || t ? 'Gespeichert' : 'Kontakt ausgeblendet');
   };
+  if ($('wlcopy')) $('wlcopy').onclick = () => copy(st.wl.map(w => w.email).join(', '), 'E-Mails kopiert');
+  document.querySelectorAll('[data-wldel]').forEach(el => el.onclick = async () => {
+    if (!confirm('Eintrag von der Warteliste löschen?')) return;
+    const { error } = await sb.from('waitlist').delete().eq('id', el.dataset.wldel);
+    if (error) return toast('Fehler: ' + error.message);
+    await loadWl(); render(); toast('Entfernt');
+  });
   $('bf').onsubmit = async e => {
     e.preventDefault();
     const when = new Date($('bw').value);
@@ -405,7 +423,7 @@ async function boot() {
       st.me = data && data[0];
     }
     if (!st.me?.is_admin) { await sb.auth.signOut(); return loginView(st.me ? 'Dieser Code hat keine Admin-Rechte.' : ''); }
-    await Promise.all([loadCodes(), loadLib(), loadSettings(), loadBc()]);
+    await Promise.all([loadCodes(), loadLib(), loadSettings(), loadBc(), loadWl()]);
     render();
   } catch (e) { loginView('Fehler: ' + (e.message || e)); }
 }

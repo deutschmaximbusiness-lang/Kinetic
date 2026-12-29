@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kinetic · Dein Fortschritt, endlich klar</title>
+<meta name="description" content="Kinetic verbindet Gewicht, Einnahmen und Form-Fotos in einer App. Gerade nur auf Einladung – trag dich in die Warteliste ein.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1014">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="Kinetic · Dein Fortschritt, endlich klar">
+<meta property="og:description" content="Gewicht, Einnahmen und Form-Fotos in einer App. 2027 kommt etwas Großes.">
+<meta property="og:image" content="img/home.webp">
+<style>
+:root { --bg:#0B0D11; --card:#14171D; --card2:#1B1F27; --line:rgba(255,255,255,.08); --text:#F4F6F8; --muted:#97A0AE; --mint:#3DDC97; --ink:#07281B; }
+* { box-sizing:border-box; margin:0; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased; line-height:1.5; overflow-x:hidden; }
+a { color:inherit; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+.glow { position:fixed; inset:0; pointer-events:none; z-index:-1;
+  background: radial-gradient(60% 50% at 85% -5%, rgba(61,220,151,.16), transparent 70%), radial-gradient(40% 40% at -10% 30%, rgba(61,220,151,.06), transparent 70%); }
+
+nav { display:flex; align-items:center; justify-content:space-between; padding:22px 0; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:22px; letter-spacing:-.5px; text-decoration:none; }
+.brand img { height:28px; }
+.brand b { font-weight:800; } .brand span { color:var(--mint); }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; cursor:pointer; font:inherit; font-weight:700;
+  background:var(--mint); color:var(--ink); padding:14px 22px; border-radius:14px; text-decoration:none; transition:transform .15s, box-shadow .15s;
+  box-shadow:0 10px 30px rgba(61,220,151,.25); }
+.btn:hover { transform:translateY(-1px); box-shadow:0 14px 36px rgba(61,220,151,.35); }
+.btn.ghost { background:rgba(255,255,255,.06); color:var(--text); box-shadow:none; border:1px solid var(--line); padding:10px 16px; font-size:15px; }
+
+.hero { display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center; padding:48px 0 90px; }
+.pill { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--mint);
+  background:rgba(61,220,151,.08); border:1px solid rgba(61,220,151,.22); padding:7px 12px; border-radius:99px; }
+.pill i { width:7px; height:7px; border-radius:50%; background:var(--mint); box-shadow:0 0 10px var(--mint); animation:pulse 2s infinite; }
+@keyframes pulse { 50% { opacity:.35; } }
+h1 { font-size:clamp(44px,6.4vw,78px); line-height:1.02; letter-spacing:-2.5px; font-weight:800; margin:22px 0 20px; }
+h1 em { font-style:normal; color:var(--mint); }
+.lead { font-size:19px; color:var(--muted); max-width:520px; }
+
+form.wl { display:flex; gap:10px; margin-top:32px; max-width:520px; flex-wrap:wrap; }
+form.wl input[type=email], form.wl input[type=text] { flex:1 1 200px; min-width:0; background:var(--card); border:1px solid var(--line); color:var(--text);
+  font:inherit; font-size:16px; padding:14px 16px; border-radius:14px; outline:none; transition:border-color .15s; }
+form.wl input:focus { border-color:rgba(61,220,151,.6); }
+form.wl .btn { flex:0 0 auto; }
+.consent { flex-basis:100%; display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--muted); margin-top:4px; }
+.consent input { margin-top:3px; accent-color:var(--mint); }
+.msg { flex-basis:100%; font-size:15px; font-weight:600; min-height:22px; }
+.msg.ok { color:var(--mint); } .msg.err { color:#FF7B7B; }
+.hp { position:absolute; left:-9999px; }
+
+.phones { position:relative; height:620px; }
+.phone { position:absolute; width:290px; border-radius:46px; padding:10px; background:linear-gradient(160deg,#2A2F38,#111318);
+  box-shadow:0 40px 80px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.08); }
+.phone img { display:block; width:100%; height:auto; border-radius:37px; }
+.phone.a { right:150px; top:30px; transform:rotate(-6deg); z-index:2; }
+.phone.b { right:0; top:0; transform:rotate(5deg); opacity:.9; }
+.phones::after { content:""; position:absolute; right:60px; top:120px; width:360px; height:360px; border-radius:50%; background:var(--mint); filter:blur(120px); opacity:.18; z-index:-1; }
+
+section { padding:90px 0; }
+.kick { color:var(--mint); font-weight:700; font-size:14px; letter-spacing:.6px; text-transform:uppercase; }
+h2 { font-size:clamp(32px,4.4vw,52px); letter-spacing:-1.5px; line-height:1.08; font-weight:800; margin:12px 0 16px; }
+.sub { color:var(--muted); font-size:18px; max-width:600px; }
+.grid { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:44px; }
+.f { background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--card); border:1px solid var(--line); border-radius:24px; padding:28px; }
+.f .ic { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; background:rgba(61,220,151,.1); color:var(--mint); margin-bottom:18px; }
+.f h3 { font-size:21px; letter-spacing:-.4px; margin-bottom:6px; }
+.f p { color:var(--muted); }
+
+.privacy { display:grid; grid-template-columns:auto 1fr; gap:36px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:28px; padding:44px; }
+.lock { width:96px; height:96px; border-radius:28px; display:grid; place-items:center; background:rgba(61,220,151,.1); color:var(--mint); }
+
+.teaser { text-align:center; padding:120px 0; position:relative; }
+.teaser .year { font-size:clamp(110px,22vw,260px); font-weight:900; letter-spacing:-10px; line-height:.9;
+  background:linear-gradient(180deg,#fff 10%,rgba(255,255,255,.08) 95%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.teaser .year span { background:linear-gradient(180deg,#8CF7CA,#2FC488); -webkit-background-clip:text; background-clip:text; }
+.teaser p { color:var(--muted); font-size:20px; margin:18px auto 0; max-width:520px; }
+.cd { display:flex; gap:12px; justify-content:center; margin-top:30px; }
+.cd div { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 18px; min-width:84px; }
+.cd b { display:block; font-size:30px; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+.cd small { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+
+.cta { background:radial-gradient(80% 120% at 100% 0%, rgba(61,220,151,.18), transparent 60%), var(--card); border:1px solid rgba(61,220,151,.2); border-radius:32px; padding:56px; }
+.cta form.wl { max-width:620px; }
+
+footer { border-top:1px solid var(--line); padding:34px 0 50px; color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+footer nav { padding:0; gap:20px; display:flex; }
+footer a { text-decoration:none; } footer a:hover { color:var(--text); }
+
+.reveal { opacity:0; transform:translateY(24px); transition:opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity:1; transform:none; }
+
+@media (max-width:900px) {
+  .hero { grid-template-columns:1fr; padding-top:20px; gap:30px; }
+  .phones { height:400px; max-width:420px; width:100%; margin:0 auto; }
+  .phone { width:220px; border-radius:36px; padding:8px; } .phone img { border-radius:29px; }
+  .phone.a { right:auto; left:0; } .phone.b { right:0; }
+  .grid { grid-template-columns:1fr; }
+  .privacy { grid-template-columns:1fr; padding:30px; }
+  .cta { padding:32px 22px; }
+  section { padding:64px 0; }
+  .cd { gap:8px; } .cd div { min-width:0; flex:1; padding:12px 8px; } .cd b { font-size:24px; }
+  .phone.a { left:4%; } .phone.b { right:4%; }
+}
+body > .wrap:first-of-type { overflow-x:clip; }
+@media (prefers-reduced-motion:reduce) { .reveal { opacity:1; transform:none; transition:none; } .pill i { animation:none; } }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="img/mark.svg" alt=""><b>kinetic<span>.</span></b></a>
+    <a class="btn ghost" href="#warteliste">Warteliste</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <span class="pill"><i></i> Nur auf Einladung</span>
+      <h1>Dein Fortschritt.<br><em>Endlich klar.</em></h1>
+      <p class="lead">Kinetic verbindet Gewicht, Einnahmen und Form-Fotos in einer App. Ohne Zickzack, ohne Tabellen, mit einem Trend, der dir wirklich etwas sagt.</p>
+      <form class="wl" data-src="hero" novalidate>
+        <input type="email" name="email" placeholder="Deine E-Mail" autocomplete="email" required aria-label="E-Mail">
+        <button class="btn" type="submit">Auf die Warteliste</button>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="consent"><input type="checkbox" name="ok" required> <span>Ich möchte per E-Mail informiert werden, wenn Kinetic startet. Abmelden geht jederzeit. <a href="datenschutz.html">Datenschutz</a></span></label>
+        <div class="msg" role="status"></div>
+      </form>
+    </div>
+    <div class="phones">
+      <div class="phone b"><img src="img/chart.webp" alt="Kinetic Chart mit Trendlinie und Prognose" width="1170" height="1992"></div>
+      <div class="phone a"><img src="img/home.webp" alt="Kinetic Startseite mit Verlauf" width="1170" height="1992"></div>
+    </div>
+  </header>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kick">Was Kinetic kann</div>
+      <h2>Weniger raten.<br>Mehr sehen.</h2>
+      <p class="sub">Die Waage schwankt jeden Tag. Kinetic zeigt dir, wohin es wirklich geht.</p>
+    </div>
+    <div class="grid">
+      <div class="f reveal"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7c4 0 5 4 9 5s5 4 9 5"/><circle cx="21" cy="17" r="1.5" fill="currentColor"/></svg></div>
+        <h3>Trend statt Zickzack</h3><p>Ein geglätteter Verlauf über deine Tageswerte. Wasser und Salz bringen dich nicht mehr aus dem Konzept.</p></div>
+      <div class="f reveal"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Prognose zum Ziel</h3><p>Bei deinem aktuellen Tempo siehst du, wann du dein Zielgewicht ungefähr erreichst. Jeden Tag neu berechnet.</p></div>
+      <div class="f reveal"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+        <h3>Einnahmen im Griff</h3><p>Leg deine Wochentage fest, hak ab und bekomm eine Erinnerung, wenn es fällig ist. Plus Rückblick jeden Sonntag.</p></div>
+      <div class="f reveal"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg></div>
+        <h3>Teilbare Erfolge</h3><p>Meilensteine alle 5 kg und eine Share-Karte, die du gern postest. Mit oder ohne Fotos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="privacy reveal">
+      <div class="lock"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+      <div>
+        <div class="kick">Privat bleibt privat</div>
+        <h2 style="font-size:clamp(28px,3.4vw,40px)">Deine Fotos verlassen nie dein iPhone.</h2>
+        <p class="sub">Form-Fotos werden nur auf deinem Gerät gespeichert, nicht in der Cloud. Deine übrigen Daten gehören zu deinem Account und sind für niemanden sonst sichtbar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="teaser">
+  <div class="wrap reveal">
+    <div class="kick">Bleib dran</div>
+    <div class="year">20<span>27</span></div>
+    <p>Etwas Großes kommt. Wer auf der Warteliste steht, erfährt es zuerst.</p>
+    <div class="cd" id="cd" aria-label="Countdown bis 2027"></div>
+  </div>
+</section>
+
+<div class="wrap" id="warteliste">
+  <div class="cta reveal">
+    <div class="kick">Warteliste</div>
+    <h2>Sei dabei, wenn es losgeht.</h2>
+    <p class="sub">Kinetic läuft gerade nur mit Einladungscode. Trag dich ein und du bekommst Bescheid, sobald neue Plätze frei sind.</p>
+    <form class="wl" data-src="cta" novalidate>
+      <input type="text" name="name" placeholder="Vorname (optional)" autocomplete="given-name" aria-label="Vorname" style="flex:0 1 180px">
+      <input type="email" name="email" placeholder="Deine E-Mail" autocomplete="email" required aria-label="E-Mail">
+      <button class="btn" type="submit">Eintragen</button>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="consent"><input type="checkbox" name="ok" required> <span>Ich möchte per E-Mail informiert werden, wenn Kinetic startet. Abmelden geht jederzeit. <a href="datenschutz.html">Datenschutz</a></span></label>
+      <div class="msg" role="status"></div>
+    </form>
+  </div>
+
+  <footer>
+    <div>© 2026 Kinetic</div>
+    <nav><a href="../">Zur App (Einladung)</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
+  </footer>
+</div>
+
+<script>
+const SB = 'https://wahmjzuzvwxrabthftlm.supabase.co', KEY = 'sb_publishable_AVrqc464y7dsdx6Y6ZaVNw_vlgjisqM';
+document.querySelectorAll('form.wl').forEach(f => f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = f.querySelector('.msg'), btn = f.querySelector('button');
+  const set = (t, c) => { msg.textContent = t; msg.className = 'msg ' + (c || ''); };
+  if (f.website.value) return set('Danke! Du stehst auf der Liste.', 'ok');
+  const email = f.email.value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return set('Bitte gib eine gültige E-Mail ein.', 'err');
+  if (!f.ok.checked) return set('Bitte bestätige kurz die Einwilligung.', 'err');
+  btn.disabled = true; set('Einen Moment …');
+  try {
+    const r = await fetch(SB + '/rest/v1/rpc/join_waitlist', { method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_email: email, p_name: f.name ? f.name.value.trim() || null : null, p_source: 'web-' + f.dataset.src }) });
+    if (!r.ok) throw new Error(await r.text());
+    f.reset(); set('Danke! Du stehst auf der Liste. Wir melden uns.', 'ok');
+  } catch (err) {
+    set(String(err).includes('invalid_email') ? 'Bitte gib eine gültige E-Mail ein.' : 'Hat nicht geklappt. Versuch es gleich nochmal.', 'err');
+  } finally { btn.disabled = false; }
+}));
+
+// Countdown bis 1. Januar 2027 (deutsche Zeit)
+const target = new Date('2027-01-01T00:00:00+01:00').getTime(), cd = document.getElementById('cd');
+function tick() {
+  let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+  if (!s) { cd.innerHTML = '<div><b>2027 ist da.</b><small>Mehr in Kürze</small></div>'; return; }
+  const u = [['Tage', 86400], ['Std', 3600], ['Min', 60], ['Sek', 1]].map(([l, d]) => { const v = Math.floor(s / d); s %= d; return `<div><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`; });
+  cd.innerHTML = u.join(''); setTimeout(tick, 1000);
+}
+tick();
+
+const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
