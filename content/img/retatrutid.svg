@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Retatrutid: Dreifach-Agonist an GIP-, GLP-1- und Glukagon-Rezeptor">
+  <defs>
+    <radialGradient id="bg" cx="80%" cy="15%" r="90%"><stop offset="0" stop-color="#14302A"/><stop offset=".55" stop-color="#0F1418"/><stop offset="1" stop-color="#0B0D11"/></radialGradient>
+    <linearGradient id="bead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FF0B8"/><stop offset="1" stop-color="#2DBF80"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <!-- Zellmembran -->
+  <path d="M0 560 C200 540 400 580 600 560 C800 540 1000 580 1200 560 L1200 675 L0 675Z" fill="#162019"/>
+  <g fill="#1F2D26">
+    <circle cx="40" cy="562" r="9"/><circle cx="80" cy="558" r="9"/><circle cx="120" cy="556" r="9"/><circle cx="160" cy="554" r="9"/><circle cx="200" cy="553" r="9"/><circle cx="240" cy="555" r="9"/><circle cx="280" cy="559" r="9"/><circle cx="320" cy="563" r="9"/><circle cx="360" cy="566" r="9"/><circle cx="400" cy="567" r="9"/><circle cx="440" cy="566" r="9"/><circle cx="480" cy="564" r="9"/><circle cx="520" cy="561" r="9"/><circle cx="560" cy="559" r="9"/><circle cx="600" cy="559" r="9"/><circle cx="640" cy="557" r="9"/><circle cx="680" cy="554" r="9"/><circle cx="720" cy="552" r="9"/><circle cx="760" cy="552" r="9"/><circle cx="800" cy="553" r="9"/><circle cx="840" cy="556" r="9"/><circle cx="880" cy="560" r="9"/><circle cx="920" cy="564" r="9"/><circle cx="960" cy="566" r="9"/><circle cx="1000" cy="567" r="9"/><circle cx="1040" cy="565" r="9"/><circle cx="1080" cy="562" r="9"/><circle cx="1120" cy="559" r="9"/><circle cx="1160" cy="557" r="9"/>
+  </g>
+  <!-- Drei Rezeptoren -->
+  <g font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif" font-weight="700" text-anchor="middle">
+    <g transform="translate(220 0)">
+      <path d="M-46 640 L-46 470 Q-46 430 -10 430 L-10 480 L10 480 L10 430 Q46 430 46 470 L46 640Z" fill="#4BA3FF" opacity=".9"/>
+      <circle cx="0" cy="452" r="34" fill="#4BA3FF" filter="url(#glow)" opacity=".5"/>
+      <text x="0" y="410" font-size="24" fill="#9CCBFF">GIP</text>
+    </g>
+    <g transform="translate(600 0)">
+      <path d="M-46 640 L-46 470 Q-46 430 -10 430 L-10 480 L10 480 L10 430 Q46 430 46 470 L46 640Z" fill="#3DDC97"/>
+      <circle cx="0" cy="452" r="34" fill="#3DDC97" filter="url(#glow)" opacity=".6"/>
+      <text x="0" y="410" font-size="24" fill="#8CF7CA">GLP-1</text>
+    </g>
+    <g transform="translate(980 0)">
+      <path d="M-46 640 L-46 470 Q-46 430 -10 430 L-10 480 L10 480 L10 430 Q46 430 46 470 L46 640Z" fill="#F5B84B" opacity=".92"/>
+      <circle cx="0" cy="452" r="34" fill="#F5B84B" filter="url(#glow)" opacity=".5"/>
+      <text x="0" y="410" font-size="24" fill="#FFD891">Glukagon</text>
+    </g>
+  </g>
+  <!-- Wirkstoffmolekül, das alle drei erreicht -->
+  <g transform="translate(0 50)"><path d="M220 330 C300 300 380 250 470 240 C540 232 570 300 600 380 C630 300 660 232 730 240 C820 250 900 300 980 380" fill="none" stroke="#3DDC97" stroke-opacity=".25" stroke-width="3" stroke-dasharray="6 8"/>
+  <g>
+    <circle cx="520" cy="236" r="17" fill="url(#bead)"/><circle cx="555" cy="222" r="17" fill="url(#bead)"/><circle cx="590" cy="215" r="17" fill="url(#bead)"/>
+    <circle cx="625" cy="216" r="17" fill="url(#bead)"/><circle cx="660" cy="224" r="17" fill="url(#bead)"/><circle cx="694" cy="236" r="17" fill="url(#bead)"/>
+    <circle cx="486" cy="246" r="17" fill="url(#bead)"/><circle cx="728" cy="246" r="17" fill="url(#bead)"/>
+    <circle cx="452" cy="258" r="17" fill="url(#bead)" opacity=".85"/><circle cx="762" cy="258" r="17" fill="url(#bead)" opacity=".85"/>
+    <path d="M607 198 C607 170 640 160 660 140" fill="none" stroke="#F2F4F7" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="664" cy="136" r="10" fill="#F2F4F7" opacity=".7"/>
+  </g></g>
+  <g font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif">
+    <text x="64" y="104" font-size="78" font-weight="800" fill="#F2F4F7" letter-spacing="-2.5">Retatrutid</text>
+    <text x="68" y="150" font-size="26" font-weight="600" fill="#A9B1BE">Dreifach-Agonist · ein Molekül, drei Rezeptoren</text>
+  </g>
+</svg>

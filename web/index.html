@@ -17,7 +17,7 @@
 * { box-sizing:border-box; margin:0; }
 html { scroll-behavior:smooth; }
 html, body { overflow-x:hidden; overflow-x:clip; }
-.hero, section { overflow-x:clip; }
+section { overflow-x:clip; }
 body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased; line-height:1.5; overflow-x:hidden; }
 a { color:inherit; }
 .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
@@ -54,13 +54,6 @@ form.wl .btn { flex:0 0 auto; }
 .msg.ok { color:var(--mint); } .msg.err { color:#FF7B7B; }
 .hp { position:absolute; left:-9999px; }
 
-.phones { position:relative; height:620px; }
-.phone { position:absolute; width:290px; border-radius:46px; padding:10px; background:linear-gradient(160deg,#2A2F38,#111318);
-  box-shadow:0 40px 80px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.08); }
-.phone img { display:block; width:100%; height:auto; border-radius:37px; }
-.phone.a { right:150px; top:30px; transform:rotate(-6deg); z-index:2; }
-.phone.b { right:0; top:0; transform:rotate(5deg); opacity:.9; }
-.phones::after { content:""; position:absolute; right:60px; top:120px; width:360px; height:360px; border-radius:50%; background:var(--mint); filter:blur(120px); opacity:.18; z-index:-1; }
 
 section { padding:90px 0; }
 .kick { color:var(--mint); font-weight:700; font-size:14px; letter-spacing:.6px; text-transform:uppercase; }
@@ -95,15 +88,39 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 .reveal { opacity:0; transform:translateY(24px); transition:opacity .8s ease, transform .8s ease; }
 .reveal.in { opacity:1; transform:none; }
 
+/* iPhone-Mockups */
+.stage { position:relative; perspective:2200px; }
+.stage::after { content:""; position:absolute; left:50%; top:50%; width:70%; height:60%; transform:translate(-50%,-50%); border-radius:50%; background:var(--mint); filter:blur(130px); opacity:.16; z-index:-1; }
+.iph { --w:270px; position:absolute; width:var(--w); aspect-ratio:1170/2532; border-radius:calc(var(--w) * .17); padding:calc(var(--w) * .012);
+  background:linear-gradient(135deg,#6B6E74 0%,#2B2D31 18%,#1A1B1E 50%,#3A3C41 82%,#7A7D83 100%);
+  transform-style:preserve-3d;
+  box-shadow: 1px 1px 0 #3a3c40, 2px 2px 0 #333539, 3px 3px 0 #2d2f33, 4px 4px 0 #28292d, 5px 5px 0 #232427, 6px 6px 0 #1e1f22, 7px 7px 0 #1a1b1d,
+    18px 40px 50px rgba(0,0,0,.55), 40px 90px 120px rgba(0,0,0,.45); }
+.iph::before, .iph::after { content:""; position:absolute; background:linear-gradient(90deg,#55585e,#2a2c30); border-radius:3px; }
+.iph::before { left:-3px; top:22%; width:4px; height:8%; box-shadow:0 calc(var(--w) * .2) 0 #3a3c41; }
+.iph::after { right:-3px; top:28%; width:4px; height:13%; }
+.iph-scr { position:relative; width:100%; height:100%; border-radius:calc(var(--w) * .155); overflow:hidden; background:#000; padding:calc(var(--w) * .028); }
+.iph-scr img { display:block; width:100%; height:100%; object-fit:cover; border-radius:calc(var(--w) * .13); }
+.iph-scr::before { content:""; position:absolute; top:calc(var(--w) * .058); left:50%; transform:translateX(-50%); width:31%; height:calc(var(--w) * .09); background:#000; border-radius:99px; z-index:2; }
+.iph-scr::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3;
+  background:linear-gradient(115deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.03) 28%, transparent 40%); }
+.sbar { position:absolute; top:calc(var(--w) * .062); left:calc(var(--w) * .12); right:calc(var(--w) * .11); display:flex; justify-content:space-between; align-items:center; z-index:2; color:#fff; font-weight:700; font-size:calc(var(--w) * .05); letter-spacing:-.2px; }
+.sbar i { display:flex; gap:calc(var(--w) * .016); align-items:center; }
+.sbar i b { display:block; background:#fff; border-radius:1px; }
+.sbar .bat { width:calc(var(--w) * .085); height:calc(var(--w) * .04); border:1.5px solid rgba(255,255,255,.55); border-radius:4px; padding:1.5px; position:relative; }
+.sbar .bat::before { content:""; display:block; width:80%; height:100%; background:#fff; border-radius:2px; }
+
+.hero .stage { height:640px; }
+.hero .iph.back { right:6%; top:10px; transform:rotateX(14deg) rotateY(-18deg) rotateZ(9deg); }
+.hero .iph.front { left:4%; top:70px; transform:rotateX(14deg) rotateY(-18deg) rotateZ(9deg) translateZ(60px); z-index:2; }
+.split .stage { height:620px; }
+.split .iph { left:50%; top:20px; margin-left:calc(var(--w) / -2); transform:rotateX(12deg) rotateY(-16deg) rotateZ(7deg); }
+.split.rev .iph { transform:rotateX(12deg) rotateY(16deg) rotateZ(-7deg); }
 .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
 .chips span { font-size:14px; font-weight:600; padding:7px 12px; border-radius:99px; background:rgba(255,255,255,.05); border:1px solid var(--line); }
 .chips span:last-child { color:var(--mint); border-color:rgba(61,220,151,.25); }
 .split { display:grid; grid-template-columns:1.1fr .9fr; gap:64px; align-items:center; }
 .split.rev > :first-child { order:2; }
-.phone.solo { position:relative; width:300px; justify-self:center; transform:rotate(3deg); }
-.split.rev .phone.solo { transform:rotate(-3deg); }
-.phone.solo.crop { width:350px; }
-.phone.solo.crop img { aspect-ratio:1170/1290; object-fit:cover; object-position:top; }
 .ticks { list-style:none; padding:0; margin:26px 0 0; display:flex; flex-direction:column; gap:14px; }
 .ticks li { position:relative; padding-left:34px; color:var(--muted); font-size:17px; }
 .ticks li b { color:var(--text); }
@@ -120,20 +137,19 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 .note { color:var(--muted); font-size:13px; margin-top:18px; opacity:.8; }
 
 @media (max-width:900px) {
+  .hero .stage { height:470px; } .iph { --w:200px; }
+  .hero .iph { --w:180px; } .hero .iph.back { right:5%; } .hero .iph.front { left:9%; top:50px; }
+  .hero .stage { height:410px; }
+  .split .stage { height:460px; }
   .split { grid-template-columns:1fr; gap:40px; } .split.rev > :first-child { order:0; }
-  .phone.solo, .phone.solo.crop { width:260px; }
   .lib { grid-template-columns:1fr; margin-top:44px; }
   .lib-c { grid-template-columns:110px 1fr; } .lib-c > img, .lib-ph { width:110px; } .lib-ph b { font-size:16px; }
   .hero { grid-template-columns:1fr; padding-top:20px; gap:30px; }
-  .phones { height:400px; max-width:420px; width:100%; margin:0 auto; }
-  .phone { width:220px; border-radius:36px; padding:8px; } .phone img { border-radius:29px; }
-  .phone.a { right:auto; left:0; } .phone.b { right:0; }
   .grid { grid-template-columns:1fr; }
   .privacy { grid-template-columns:1fr; padding:30px; }
   .cta { padding:32px 22px; }
   section { padding:64px 0; }
   .cd { gap:8px; } .cd div { min-width:0; flex:1; padding:12px 8px; } .cd b { font-size:24px; }
-  .phone.a { left:4%; } .phone.b { right:4%; }
 }
 @media (prefers-reduced-motion:reduce) { .reveal { opacity:1; transform:none; transition:none; } .pill i { animation:none; } }
 </style>
@@ -160,9 +176,9 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
         <div class="msg" role="status"></div>
       </form>
     </div>
-    <div class="phones">
-      <div class="phone b"><img src="img/home.webp" alt="Kinetic Startseite mit Verlauf" width="1170" height="1992"></div>
-      <div class="phone a"><img src="img/studies.webp" alt="Peptide Studies in Kinetic" width="1170" height="1992"></div>
+    <div class="stage">
+      <div class="iph back"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/chart.webp" alt="Kinetic Chart mit Trend und Prognose" width="1170" height="2532" loading="lazy"></div></div>
+      <div class="iph front"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/studies.webp" alt="Peptide Studies in Kinetic" width="1170" height="2532" loading="lazy"></div></div>
     </div>
   </header>
 </div>
@@ -180,14 +196,14 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
         <li><b>„Neu in Studies“</b> – neue Einträge siehst du direkt auf dem Home-Screen</li>
       </ul>
     </div>
-    <div class="phone solo reveal"><img src="img/reader.webp" alt="MOTS-c Studie in Kinetic" width="1170" height="1992" loading="lazy"></div>
+    <div class="stage reveal"><div class="iph "><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/reader.webp" alt="MOTS-c Studie in Kinetic" width="1170" height="2532" loading="lazy"></div></div></div>
   </div>
   <div class="wrap">
     <div class="lib reveal">
       <div class="lib-c"><img src="img/mots-c.svg" alt="" loading="lazy"><div><span class="tag">Studie</span><h3>MOTS-c</h3><p>Das Peptid aus den Mitochondrien: Mausdaten, Trainingsstudien beim Menschen und was noch unbekannt ist.</p></div></div>
-      <div class="lib-c"><div class="lib-ph a"><b>Phase 3</b><small>2339 Teilnehmer</small></div><div><span class="tag">Studie</span><h3>Retatrutid · TRIUMPH-1</h3><p>Die große Phase-3-Studie: wer teilgenommen hat, was gemessen wurde, welche Nebenwirkungen auftraten.</p></div></div>
-      <div class="lib-c"><div class="lib-ph b"><b>GHK-Cu</b><small>Kupfer-Peptid</small></div><div><span class="tag t">Übersicht</span><h3>GHK-Cu</h3><p>Was neue Gendaten über das Kupfer-Peptid und seine Effekte auf Haut und Gewebe zeigen.</p></div></div>
-      <div class="lib-c"><div class="lib-ph c"><b>News</b><small>Zulassung</small></div><div><span class="tag t">News</span><h3>Retatrutid: Zulassungsantrag 2027</h3><p>Was der geplante FDA-Antrag bedeutet und wann es frühestens so weit sein könnte.</p></div></div>
+      <div class="lib-c"><img src="img/retatrutid.svg" alt="" loading="lazy"><div><span class="tag">Studie</span><h3>Retatrutid · TRIUMPH-1</h3><p>Die große Phase-3-Studie: wer teilgenommen hat, was gemessen wurde, welche Nebenwirkungen auftraten.</p></div></div>
+      <div class="lib-c"><img src="img/ghk-cu.svg" alt="" loading="lazy"><div><span class="tag t">Übersicht</span><h3>GHK-Cu</h3><p>Was neue Gendaten über das Kupfer-Peptid und seine Effekte auf Haut und Gewebe zeigen.</p></div></div>
+      <div class="lib-c"><img src="img/retatrutid.svg" alt="" loading="lazy"><div><span class="tag t">News</span><h3>Retatrutid: Zulassungsantrag 2027</h3><p>Was der geplante FDA-Antrag bedeutet und wann es frühestens so weit sein könnte.</p></div></div>
     </div>
     <p class="note reveal">Kinetic fasst veröffentlichte Forschung zusammen. Wir geben keine Empfehlungen zur Anwendung oder Dosierung. Viele Peptide sind nicht als Medikament zugelassen.</p>
   </div>
@@ -207,7 +223,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
         <li><b>Wochenrückblick</b> jeden Sonntag: Gewicht und Einnahmen auf einen Blick</li>
       </ul>
     </div>
-    <div class="phone solo crop reveal"><img src="img/einnahme.webp" alt="Einnahme-Tracking in Kinetic" width="1170" height="1290" loading="lazy"></div>
+    <div class="stage reveal"><div class="iph "><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/due.webp" alt="Heute fällig: Einnahme-Erinnerung in Kinetic" width="1170" height="2532" loading="lazy"></div></div></div>
   </div>
 </section>
 
