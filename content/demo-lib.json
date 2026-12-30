@@ -8,7 +8,7 @@
   "who": "2339 Erwachsene mit Adipositas ohne Diabetes, mittlerer BMI 40 (NEJM, NCT05929066)",
   "body": "**Was ist Retatrutid?**\nRetatrutid ist ein experimenteller Abnehm-Wirkstoff von Eli Lilly, der als Dreifach-Rezeptoragonist gleichzeitig an den Rezeptoren für GIP, GLP-1 und Glukagon ansetzt. GIP und GLP-1 senken den Appetit und verbessern die Blutzuckerkontrolle, Glukagon erhöht zusätzlich den Energieverbrauch und den Fettabbau. Damit wirkt Retatrutid über mehr Signalwege als Semaglutid (nur GLP-1) oder Tirzepatid (GIP und GLP-1).\n\n**Weiterlesen in Kinetic**\nDer vollständige Artikel ist in der App für Mitglieder freigeschaltet. Trag dich auf der Warteliste ein.",
   "pinned": true,
-  "image": "content/img/retatrutid.svg"
+  "image": "content/img/retatrutid.webp"
  },
  {
   "id": "d60d06044",
@@ -19,7 +19,7 @@
   "who": "Vor allem Mäuse; beim Menschen bisher nur Messungen nach Training und eine kleine Phase-1-Studie mit dem Abwandlungsprodukt CB4211",
   "body": "**Was ist MOTS-c?**\nMOTS-c ist ein kurzes Peptid aus 16 Aminosäuren (MRWQEMGYIFYPRKLR). Das Besondere: Der Bauplan liegt nicht im Zellkern, sondern in der DNA der Mitochondrien, den „Kraftwerken“ der Zelle. Entdeckt wurde es 2015 von der Gruppe um Pinchas Cohen an der University of Southern California (Lee et al., Cell Metabolism).\n\n**Wie wirkt es (nach heutigem Stand)?**\n- Aktiviert den Energiesensor AMPK, ähnlich wie es Bewegung tut\n- Beeinflusst, wie Muskeln Zucker aufnehmen und verwerten\n- Der Spiegel im Blut sinkt mit dem Alter\n\n**Weiterlesen in Kinetic**\nDer vollständige Artikel ist in der App für Mitglieder freigeschaltet. Trag dich auf der Warteliste ein.",
   "pinned": false,
-  "image": "content/img/mots-c.svg"
+  "image": "content/img/mots-c.webp"
  },
  {
   "id": "dc36dc906",
@@ -30,7 +30,7 @@
   "who": "",
   "body": "Einleitung\n\nGHK-Cu ist ein kleines, natürlich vorkommendes Tripeptid im menschlichen Blutplasma, das bei Verletzungen auch aus dem Gewebe freigesetzt wird. Seit seiner Entdeckung 1973 hat es sich als Wirkstoff in Haut- und Haarprodukten etabliert.\n\n**Weiterlesen in Kinetic**\nDer vollständige Artikel ist in der App für Mitglieder freigeschaltet. Trag dich auf der Warteliste ein.",
   "pinned": false,
-  "image": "content/img/ghk-cu.svg"
+  "image": "content/img/ghk-cu.webp"
  },
  {
   "id": "d4c6d3ffa",
@@ -41,6 +41,6 @@
   "who": "",
   "body": "**Was ist geplant?**\nEli Lilly will die Zulassung für Retatrutid im ersten Quartal 2027 beantragen, zuerst bei der US-Arzneimittelbehörde FDA. Ursprünglich war der Antrag schon für 2026 geplant. Grundlage sind die Phase-3-Ergebnisse aus TRIUMPH-1 und weiteren Studien.\n\n**Was heißt das konkret?**\nEin Antrag ist noch keine Zulassung. Die FDA prüft danach normalerweise rund 10 bis 12 Monate. Wenn alles glatt läuft, wäre Retatrutid in den USA also frühestens Ende 2027 erhältlich. In Europa dauert es meist länger, weil die europäische Behörde EMA separat prüft.\n\n**Bis dahin**\nRetatrutid ist aktuell nirgendwo zugelassen. Alles, was es jetzt zu kaufen gibt, stammt nicht aus einer geprüften Herstellung. Reinheit, Menge und Verunreinigungen sind dabei nicht kontrolliert.",
   "pinned": false,
-  "image": "content/img/retatrutid.svg"
+  "image": "content/img/retatrutid.webp"
  }
 ]

@@ -118,14 +118,22 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 .split.rev .iph { transform:rotateX(12deg) rotateY(16deg) rotateZ(-7deg); }
 .demo { text-align:center; }
 .demo .sub { margin:0 auto; }
-.demo-box { display:flex; justify-content:center; margin-top:44px; }
-.demo-scale { width:424px; transform-origin:top center; }
-.iph.flat { position:relative; --w:424px; aspect-ratio:424/878; transform:none; box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 50px 120px rgba(0,0,0,.6), 0 0 120px rgba(61,220,151,.12); }
-.iph.flat .iph-scr { padding:calc(var(--w) * .028); }
-.iph.flat iframe { display:block; width:390px; height:844px; border:0; border-radius:calc(var(--w) * .13); background:#0E1014; transform-origin:top left; }
 .demo-hint { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:26px; }
 .demo-hint span { font-size:14px; color:var(--muted); background:var(--card); border:1px solid var(--line); padding:8px 12px; border-radius:99px; }
 .demo-hint a { color:var(--mint); font-weight:700; font-size:14px; padding:8px 4px; text-decoration:none; }
+.reels { display:flex; justify-content:center; gap:44px; margin-top:52px; }
+.reel { margin:0; display:flex; flex-direction:column; align-items:center; gap:18px; }
+.reel figcaption { font-weight:700; font-size:16px; color:var(--muted); transition:color .3s; }
+.reel:hover figcaption, .reel.play figcaption { color:var(--text); }
+.iph.flat { position:relative; transform:none; }
+.iph.flat.sm { --w:272px; height:calc(var(--w) * 2.164); aspect-ratio:auto; transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s; box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 40px 90px rgba(0,0,0,.55); }
+.reel:hover .iph.flat.sm { transform:translateY(-10px); box-shadow:0 0 0 1px rgba(61,220,151,.25), 0 50px 110px rgba(0,0,0,.6), 0 0 80px rgba(61,220,151,.15); }
+.view { position:relative; width:100%; height:100%; overflow:hidden; border-radius:calc(var(--w) * .13); background:#0E1014; }
+.iph-scr .view .long { display:block; width:100%; height:auto; object-fit:initial; border-radius:0; transform:translateY(0); transition:transform 1.2s cubic-bezier(.4,0,.2,1); will-change:transform; }
+.view::after { content:""; position:absolute; left:0; right:0; top:0; height:16%; background:linear-gradient(#0B0D10 35%, rgba(11,13,16,0)); pointer-events:none; }
+.iph-scr img.tabbar { height:auto; object-fit:initial; position:absolute; left:calc(var(--w) * .0657); width:calc(var(--w) * .8446); bottom:calc(var(--w) * .094); z-index:2; border-radius:calc(var(--w) * .07); pointer-events:none; }
+.demo-hint { display:flex; justify-content:center; margin-top:34px; }
+.demo-hint a { color:var(--mint); font-weight:700; text-decoration:none; } .demo-hint a:hover { text-decoration:underline; }
 .demo-link { display:inline-block; margin-top:18px; color:var(--mint); font-weight:700; text-decoration:none; }
 .demo-link:hover { text-decoration:underline; }
 .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
@@ -152,6 +160,9 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
   .hero .stage { height:470px; } .iph { --w:200px; }
   .hero .iph { --w:180px; } .hero .iph.back { right:5%; } .hero .iph.front { left:9%; top:50px; }
   .hero .stage { height:410px; }
+  .reels { justify-content:flex-start; overflow-x:auto; scroll-snap-type:x mandatory; gap:22px; padding:10px 24px 20px; margin:36px -24px 0; scrollbar-width:none; }
+  .reels::-webkit-scrollbar { display:none; }
+  .reel { scroll-snap-align:center; flex:0 0 auto; } .iph.flat.sm { --w:230px; }
   .split .stage { height:460px; }
   .split { grid-template-columns:1fr; gap:40px; } .split.rev > :first-child { order:0; }
   .lib { grid-template-columns:1fr; margin-top:44px; }
@@ -187,7 +198,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
         <label class="consent"><input type="checkbox" name="ok" required> <span>Ich möchte per E-Mail informiert werden, wenn Kinetic startet. Abmelden geht jederzeit. <a href="datenschutz.html">Datenschutz</a></span></label>
         <div class="msg" role="status"></div>
       </form>
-      <a class="demo-link" href="#demo">▶ Live-Demo ausprobieren</a>
+      <a class="demo-link" href="#demo">▶ App ansehen</a>
     </div>
     <div class="stage">
       <div class="iph back"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/chart.webp" alt="Kinetic Chart mit Trend und Prognose" width="1170" height="2532" loading="lazy"></div></div>
@@ -198,13 +209,30 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 
 <section id="demo" class="demo">
   <div class="wrap reveal">
-    <div class="kick">Live-Demo</div>
-    <h2>Probier Kinetic aus.<br>Direkt hier.</h2>
-    <p class="sub">Das ist die echte App mit Beispieldaten. Tippe dich durch Home, Chart, Einnahme, Fotos und Studies. Nichts wird gespeichert.</p>
-    <div class="demo-box"><div class="demo-scale" id="demoScale">
-      <div class="iph flat"><div class="iph-scr"><iframe id="demoFrame" title="Kinetic Live-Demo" data-src="../?showcase" loading="lazy"></iframe></div></div>
-    </div></div>
-    <div class="demo-hint"><span>Tippe auf die Tabs unten</span><span>Öffne eine Studie</span><span>Trag ein Gewicht ein</span><a href="../?showcase" target="_blank" rel="noopener">Im Vollbild öffnen →</a></div>
+    <div class="kick">Schau rein</div>
+    <h2>So sieht Kinetic aus.</h2>
+    <p class="sub">Fahr mit der Maus über ein iPhone und es scrollt durch die ganze Seite.</p>
+    <div class="reels">
+      <figure class="reel">
+        <div class="iph flat sm"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div>
+          <div class="view"><img class="long" src="img/long-heute.webp" alt="Kinetic Home" loading="lazy" decoding="async"></div>
+          <img class="tabbar" src="img/tabs-heute.webp" alt="" loading="lazy"></div></div>
+        <figcaption>Home</figcaption>
+      </figure>
+      <figure class="reel">
+        <div class="iph flat sm"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div>
+          <div class="view"><img class="long" src="img/long-wissen.webp" alt="Kinetic Peptide Studies" loading="lazy" decoding="async"></div>
+          <img class="tabbar" src="img/tabs-wissen.webp" alt="" loading="lazy"></div></div>
+        <figcaption>Peptide Studies</figcaption>
+      </figure>
+      <figure class="reel">
+        <div class="iph flat sm"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div>
+          <div class="view"><img class="long" src="img/long-chart.webp" alt="Kinetic Chart &amp; Verlauf" loading="lazy" decoding="async"></div>
+          <img class="tabbar" src="img/tabs-chart.webp" alt="" loading="lazy"></div></div>
+        <figcaption>Chart &amp; Verlauf</figcaption>
+      </figure>
+    </div>
+    <div class="demo-hint"><a href="../?showcase" target="_blank" rel="noopener">Selbst durchklicken (Demo mit Beispieldaten) →</a></div>
   </div>
 </section>
 
@@ -225,10 +253,10 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
   </div>
   <div class="wrap">
     <div class="lib reveal">
-      <div class="lib-c"><img src="img/mots-c.svg" alt="" loading="lazy"><div><span class="tag">Studie</span><h3>MOTS-c</h3><p>Das Peptid aus den Mitochondrien: Mausdaten, Trainingsstudien beim Menschen und was noch unbekannt ist.</p></div></div>
-      <div class="lib-c"><img src="img/retatrutid.svg" alt="" loading="lazy"><div><span class="tag">Studie</span><h3>Retatrutid · TRIUMPH-1</h3><p>Die große Phase-3-Studie: wer teilgenommen hat, was gemessen wurde, welche Nebenwirkungen auftraten.</p></div></div>
-      <div class="lib-c"><img src="img/ghk-cu.svg" alt="" loading="lazy"><div><span class="tag t">Übersicht</span><h3>GHK-Cu</h3><p>Was neue Gendaten über das Kupfer-Peptid und seine Effekte auf Haut und Gewebe zeigen.</p></div></div>
-      <div class="lib-c"><img src="img/retatrutid.svg" alt="" loading="lazy"><div><span class="tag t">News</span><h3>Retatrutid: Zulassungsantrag 2027</h3><p>Was der geplante FDA-Antrag bedeutet und wann es frühestens so weit sein könnte.</p></div></div>
+      <div class="lib-c"><img src="img/mots-c.webp" alt="" loading="lazy"><div><span class="tag">Studie</span><h3>MOTS-c</h3><p>Das Peptid aus den Mitochondrien: Mausdaten, Trainingsstudien beim Menschen und was noch unbekannt ist.</p></div></div>
+      <div class="lib-c"><img src="img/retatrutid.webp" alt="" loading="lazy"><div><span class="tag">Studie</span><h3>Retatrutid · TRIUMPH-1</h3><p>Die große Phase-3-Studie: wer teilgenommen hat, was gemessen wurde, welche Nebenwirkungen auftraten.</p></div></div>
+      <div class="lib-c"><img src="img/ghk-cu.webp" alt="" loading="lazy"><div><span class="tag t">Übersicht</span><h3>GHK-Cu</h3><p>Was neue Gendaten über das Kupfer-Peptid und seine Effekte auf Haut und Gewebe zeigen.</p></div></div>
+      <div class="lib-c"><img src="img/retatrutid.webp" alt="" loading="lazy"><div><span class="tag t">News</span><h3>Retatrutid: Zulassungsantrag 2027</h3><p>Was der geplante FDA-Antrag bedeutet und wann es frühestens so weit sein könnte.</p></div></div>
     </div>
     <p class="note reveal">Kinetic fasst veröffentlichte Forschung zusammen. Wir geben keine Empfehlungen zur Anwendung oder Dosierung. Viele Peptide sind nicht als Medikament zugelassen.</p>
   </div>
@@ -347,11 +375,22 @@ function tick() {
 }
 tick();
 
-// Live-Demo: an Bildschirmbreite anpassen und erst laden, wenn sie in Sicht kommt
-const ds = document.getElementById('demoScale'), df = document.getElementById('demoFrame');
-function fitDemo() { const k = Math.min(1, (document.documentElement.clientWidth - 32) / 424, Math.max(.6, (innerHeight - 70) / 878)); ds.style.transform = `scale(${k})`; ds.style.marginBottom = `${(k - 1) * 878}px`; }
-fitDemo(); addEventListener('resize', fitDemo);
-new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { df.src = df.dataset.src; o.disconnect(); } }, { rootMargin: '400px' }).observe(df);
+
+// Scroll-iPhones: bei Hover (oder auf dem Handy, wenn sichtbar) durch die Seite fahren
+document.querySelectorAll('.reel').forEach(r => {
+  const img = r.querySelector('.long'), view = r.querySelector('.view');
+  const dist = () => Math.max(0, img.offsetHeight - view.clientHeight + view.clientHeight * .08);
+  const go = () => { const d = dist(); img.style.transitionDuration = Math.max(2.5, d / 260) + 's'; img.style.transform = `translateY(${-d}px)`; };
+  const back = () => { img.style.transitionDuration = '1.1s'; img.style.transform = 'translateY(0)'; };
+  r.addEventListener('mouseenter', go); r.addEventListener('mouseleave', back);
+  if (!matchMedia('(hover:hover)').matches) {
+    let t; new IntersectionObserver(es => es.forEach(e => {
+      clearInterval(t);
+      if (e.isIntersecting) { r.classList.add('play'); let down = false; const step = () => { down = !down; down ? go() : back(); }; setTimeout(step, 600); t = setInterval(step, 7000); }
+      else { r.classList.remove('play'); back(); }
+    }), { threshold: .6 }).observe(r);
+  }
+});
 
 const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));

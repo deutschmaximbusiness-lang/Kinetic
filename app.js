@@ -2252,7 +2252,7 @@ function hideSplash() {
     document.documentElement.style.setProperty('--safe-b', '18px');
     try { await DB.open(); } catch (e) { /* egal, wird nicht gebraucht */ }
     await enterDemo();
-    S.doses.forEach(d => { d.mg = 2; d.note = d.note.replace(/Übelkeit 2\/10/, 'leichte Übelkeit'); });
+    S.doses.forEach(d => { d.mg = 2; d.note = d.note.replace(' 2/10', ''); });
     ui.instSkip = true;
     const qt = new URLSearchParams(location.search).get('tab');
     if (qt && ['heute', 'chart', 'einnahme', 'fotos', 'wissen'].includes(qt)) ui.tab = qt;
