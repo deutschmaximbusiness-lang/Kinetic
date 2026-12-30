@@ -121,6 +121,11 @@ footer nav { display:flex; gap:10px 20px; flex-wrap:wrap; } footer a { text-deco
   .grid { grid-template-columns:repeat(2, 1fr); gap:12px; }
   .pc .tx { padding:12px 12px 14px; } .pc h3 { font-size:15px; } .price { font-size:15px; }
 }
+body.app nav.top { display:none; }
+body.app header.sh { padding:22px 0 20px; } body.app h1 { font-size:38px; } body.app .sub { font-size:16px; }
+body.app .appcart { display:flex; } body.app footer { padding-bottom:100px; }
+.cartbtn .n[hidden] { display:none; }
+.appcart { display:none; position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:40; box-shadow:0 10px 30px rgba(0,0,0,.5); }
 </style>
 </head>
 <body>
@@ -138,7 +143,7 @@ footer nav { display:flex; gap:10px 20px; flex-wrap:wrap; } footer a { text-deco
   <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
   <footer>
     <div>© 2026 Kinetic</div>
-    <nav><a href="./">Start</a><a href="widerruf.html">Widerruf</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
+    <nav><a href="widerruf.html">Widerruf</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
   </footer>
 </div>
 
@@ -146,8 +151,10 @@ footer nav { display:flex; gap:10px 20px; flex-wrap:wrap; } footer a { text-deco
 <div class="ov" id="ovc" style="z-index:55"></div>
 <aside class="dr" id="dr" aria-label="Warenkorb"></aside>
 <div class="toast" id="toast"></div>
+<button class="btn appcart cartbtn" id="openCart2">Warenkorb<span class="n" id="cnum2" hidden>0</span></button>
 
 <script>
+if (new URLSearchParams(location.search).has('app')) document.body.classList.add('app');
 const SB = 'https://wahmjzuzvwxrabthftlm.supabase.co', KEY = 'sb_publishable_AVrqc464y7dsdx6Y6ZaVNw_vlgjisqM';
 const H = { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' };
 const $ = id => document.getElementById(id);
@@ -237,10 +244,10 @@ function totals() {
   const ship = !S.cart.length ? 0 : free && sub >= free ? 0 : (+S.set.shop_shipping_cents || 0);
   return { sub, ship, total: sub + ship, free };
 }
-function badge() { const n = S.cart.reduce((a, c) => a + c.qty, 0); $('cnum').textContent = n; $('cnum').hidden = !n; }
+function badge() { const n = S.cart.reduce((a, c) => a + c.qty, 0); for (const id of ['cnum', 'cnum2']) { $(id).textContent = n; $(id).hidden = !n; } }
 function openCart() { S.step = S.step === 'done' ? 'cart' : S.step; renderCart(); $('dr').classList.add('open'); $('ovc').classList.add('open'); }
 function closeCart() { $('dr').classList.remove('open'); $('ovc').classList.remove('open'); if (S.step === 'done') S.step = 'cart'; }
-$('openCart').onclick = openCart; $('ovc').onclick = closeCart;
+$('openCart').onclick = openCart; $('openCart2').onclick = openCart; $('ovc').onclick = closeCart;
 function renderCart() {
   const t = totals();
   if (S.step === 'done') { $('dr').innerHTML = `<div class="dr-h"><h3>Bestellt</h3><button class="btn ghost" data-cc>✕</button></div><div class="dr-b"><div class="done"><div class="ok">✓</div>

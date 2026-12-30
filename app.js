@@ -77,12 +77,17 @@ const Cloud = {
   sb: null, user: null, timer: 0, busy: false,
   profile: (() => { try { return JSON.parse(lsGet('kinetic-profile') || 'null'); } catch (e) { return null; } })(),
   setProfile(p) { this.profile = p; lsSet('kinetic-profile', p ? JSON.stringify(p) : null); },
+  shopN: +(lsGet('kinetic-shop-n') || 0),
   contact: (() => { try { const v = JSON.parse(lsGet('kinetic-contact') || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })(),
   async loadSettings() {
     const { data } = await this.sb.from('app_settings').select('key, value');
     const get = k => (data || []).find(x => x.key === k)?.value || null;
     this.contact = { wa: get('contact_whatsapp'), tg: get('contact_telegram') };
     lsSet('kinetic-contact', JSON.stringify(this.contact));
+    try {
+      const { count } = await this.sb.from('shop_products').select('id', { count: 'exact', head: true }).eq('published', true);
+      this.shopN = count || 0; lsSet('kinetic-shop-n', String(this.shopN));
+    } catch (e) { /* egal */ }
     if (ui.tab === 'einnahme' || ui.sheet?.type === 'settings') { ui.sheet ? renderSheet() : render(); }
   },
   async loadProfile() {
@@ -544,6 +549,22 @@ const contactCard = () => hasContact() ? `<button class="card contact-card" data
     <span class="wa-ic">${msgIcon}</span>
     <span class="ct-txt"><b>Retatrutid leer?</b><span>Maxim per ${[waLink() && 'WhatsApp', tgLink() && 'Telegram'].filter(Boolean).join(' oder ')}</span></span>
     <span class="ct-go">›</span></button>` : '';
+
+const bagIcon = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
+const shopCard = () => !SHOWCASE && Cloud.shopN > 0 ? `<button class="card contact-card" data-a="shop">
+    <span class="wa-ic">${bagIcon}</span>
+    <span class="ct-txt"><b>Zubehör-Shop</b><span>Vials, Tupfer & mehr bestellen</span></span>
+    <span class="ct-go">›</span></button>` : '';
+function openShop() {
+  if (document.querySelector('.shopov')) return;
+  const el = document.createElement('div');
+  el.className = 'shopov';
+  el.innerHTML = `<div class="shopov-bar"><b>Shop</b><button class="shopov-x" aria-label="Schließen">✕</button></div>
+    <iframe src="web/shop.html?app=1" title="Kinetic Shop"></iframe>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('open'));
+  el.querySelector('.shopov-x').onclick = () => { el.classList.remove('open'); setTimeout(() => el.remove(), 350); };
+}
 
 function screenAuth() {
   const a = ui.auth || (ui.auth = {});
@@ -1020,6 +1041,7 @@ function screenEinnahme() {
       <div class="progress"><i style="width:${Math.min(100, week.length / S.schedule * 100)}%"></i></div>
     </div>
     ${contactCard()}
+    ${shopCard()}
     <div class="card stack">
       <b style="font-size:15px">Letzte 12 Wochen</b>
       <div class="weekbars">${bars.join('')}</div>
@@ -1199,6 +1221,7 @@ function sheetHTML() {
           <button class="switch ${ui.demo ? 'on' : ''}" role="switch" aria-checked="${!!ui.demo}" aria-label="Demo-Daten" data-a="demo"></button></div>
       </div>` : ''}
       ${contactCard()}
+      ${shopCard()}
       ${Cloud.user ? `<div class="card tight">
         <div class="setting"><div><b>${Cloud.profile ? esc(Cloud.profile.first_name + ' ' + Cloud.profile.last_name) : 'Account'}</b><small>${Cloud.profile ? esc(Cloud.profile.code) + ' · ' : ''}${lsGet('kinetic-dirty') === '1' ? 'wird synchronisiert …' : 'gespeichert'}</small></div><button class="btn small ghost" data-a="logout">Abmelden</button></div>
       </div>` : ''}
@@ -1881,6 +1904,7 @@ const A = {
   },
   mix() { ui.sheet = { type: 'mix' }; renderSheet(); },
   contact() { haptic(); ui.sheet = { type: 'contact' }; renderSheet(); },
+  shop() { haptic(); if (ui.sheet) { ui.sheet = null; renderSheet(); } openShop(); },
   remind() { haptic(); ui.sheet = { type: 'remind' }; renderSheet(); },
   'photo-remind'() { haptic(); ui.sheet = { type: 'photo-remind' }; renderSheet(); },
   'sheet-close'() { closeSheet(); },
