@@ -135,6 +135,10 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 .iph-scr img.tabbar { height:auto; object-fit:initial; position:absolute; left:calc(var(--w) * .0657); width:calc(var(--w) * .8446); bottom:calc(var(--w) * .094); z-index:2; border-radius:calc(var(--w) * .07); pointer-events:none; }
 .demo-hint { display:flex; justify-content:center; margin-top:34px; }
 .demo-hint a { color:var(--mint); font-weight:700; text-decoration:none; } .demo-hint a:hover { text-decoration:underline; }
+.film { position:relative; margin:6px 0 10px; border-radius:28px; overflow:hidden; aspect-ratio:16/9; background:#06080A; border:1px solid var(--line); box-shadow:0 40px 100px rgba(0,0,0,.55), 0 0 120px rgba(61,220,151,.08); }
+.film video { display:block; width:100%; height:100%; object-fit:cover; }
+.film-btn { position:absolute; right:18px; bottom:18px; font:inherit; font-size:15px; font-weight:700; color:#fff; background:rgba(12,14,18,.6); border:1px solid rgba(255,255,255,.18); padding:10px 16px; border-radius:99px; cursor:pointer; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+.film-btn:hover { background:rgba(12,14,18,.8); }
 .demo-link { display:inline-block; margin-top:18px; color:var(--mint); font-weight:700; text-decoration:none; }
 .demo-link:hover { text-decoration:underline; }
 .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
@@ -161,6 +165,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
   .hero .stage { height:470px; } .iph { --w:200px; }
   .stage .iph:not(.flat) { --w:400px; } .hero .iph:not(.flat) { --w:360px; } .hero .iph.back { left:auto; right:calc(5% - 180px); } .hero .iph.front { left:9%; top:50px; }
   .hero .stage { height:410px; }
+  .film { aspect-ratio:9/16; max-height:82vh; margin:0 auto 10px; border-radius:24px; }
   .reels { justify-content:flex-start; overflow-x:auto; scroll-snap-type:x mandatory; gap:22px; padding:10px 24px 20px; margin:36px -24px 0; scrollbar-width:none; }
   .reels::-webkit-scrollbar { display:none; }
   .reel { scroll-snap-align:center; flex:0 0 auto; } .iph.flat.sm { --w:230px; }
@@ -185,6 +190,11 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
     <a class="brand" href="./"><img src="img/mark.svg" alt=""><b>kinetic<span>.</span></b></a>
     <span style="display:flex;gap:10px"><a class="btn ghost" href="#demo">Demo</a><a class="btn ghost" href="#warteliste">Warteliste</a></span>
   </nav>
+
+  <div class="film reveal in">
+    <video id="film" muted loop playsinline autoplay preload="metadata" poster="media/poster-16x9.jpg"></video>
+    <button class="film-btn" id="filmSound" aria-label="Ton an">🔊 Ton an</button>
+  </div>
 
   <header class="hero">
     <div>
@@ -376,6 +386,17 @@ function tick() {
 }
 tick();
 
+
+// Film oben: Hoch- oder Querformat je nach Bildschirm
+(() => {
+  const v = document.getElementById('film'), btn = document.getElementById('filmSound');
+  const mq = matchMedia('(max-width:900px)');
+  const pick = () => { const p = mq.matches; const src = p ? 'media/kinetic-9x16.mp4' : 'media/kinetic-16x9.mp4';
+    if (v.dataset.src === src) return; v.dataset.src = src; v.poster = p ? 'media/poster-9x16.jpg' : 'media/poster-16x9.jpg'; v.src = src; v.play().catch(() => {}); };
+  pick(); mq.addEventListener('change', pick);
+  btn.onclick = () => { v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); } btn.textContent = v.muted ? '🔊 Ton an' : '🔇 Ton aus'; };
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }), { threshold: .2 }).observe(v);
+})();
 
 // Scroll-iPhones: bei Hover (oder auf dem Handy, wenn sichtbar) durch die Seite fahren
 document.querySelectorAll('.reel').forEach(r => {
