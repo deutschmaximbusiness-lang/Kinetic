@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta property="og:title" content="Kinetic · Peptide verstehen. Fortschritt sehen.">
 <meta property="og:description" content="Studien-Bibliothek und Tracker für Peptide in einer App. 2027 kommt etwas Großes.">
-<meta property="og:image" content="img/home.webp">
+<meta property="og:image" content="img/studies-1000.webp">
 <style>
 :root { --bg:#0B0D11; --card:#14171D; --card2:#1B1F27; --line:rgba(255,255,255,.08); --text:#F4F6F8; --muted:#97A0AE; --mint:#3DDC97; --ink:#07281B; }
 * { box-sizing:border-box; margin:0; }
@@ -91,16 +91,16 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 /* iPhone-Mockups */
 .stage { position:relative; perspective:2200px; }
 .stage::after { content:""; position:absolute; left:50%; top:50%; width:70%; height:60%; transform:translate(-50%,-50%); border-radius:50%; background:var(--mint); filter:blur(130px); opacity:.16; z-index:-1; }
-.iph { --w:270px; position:absolute; width:var(--w); aspect-ratio:1170/2532; border-radius:calc(var(--w) * .17); padding:calc(var(--w) * .012);
+.iph { --w:285px; position:absolute; width:var(--w); aspect-ratio:1170/2532; border-radius:calc(var(--w) * .17); padding:calc(var(--w) * .012);
   background:linear-gradient(135deg,#6B6E74 0%,#2B2D31 18%,#1A1B1E 50%,#3A3C41 82%,#7A7D83 100%);
-  transform-style:preserve-3d; backface-visibility:hidden; will-change:transform;
+  transform-style:preserve-3d;
   box-shadow: 1px 1px 0 #3a3c40, 2px 2px 0 #333539, 3px 3px 0 #2d2f33, 4px 4px 0 #28292d, 5px 5px 0 #232427, 6px 6px 0 #1e1f22, 7px 7px 0 #1a1b1d,
     18px 40px 50px rgba(0,0,0,.55), 40px 90px 120px rgba(0,0,0,.45); }
 .iph::before, .iph::after { content:""; position:absolute; background:linear-gradient(90deg,#55585e,#2a2c30); border-radius:3px; }
 .iph::before { left:-3px; top:22%; width:4px; height:8%; box-shadow:0 calc(var(--w) * .2) 0 #3a3c41; }
 .iph::after { right:-3px; top:28%; width:4px; height:13%; }
 .iph-scr { position:relative; width:100%; height:100%; border-radius:calc(var(--w) * .155); overflow:hidden; background:#000; padding:calc(var(--w) * .028); }
-.iph-scr img { backface-visibility:hidden; display:block; width:100%; height:100%; object-fit:cover; border-radius:calc(var(--w) * .13); }
+.iph-scr img { display:block; width:100%; height:100%; object-fit:cover; border-radius:calc(var(--w) * .13); }
 .iph-scr::before { content:""; position:absolute; top:calc(var(--w) * .058); left:50%; transform:translateX(-50%); width:31%; height:calc(var(--w) * .09); background:#000; border-radius:99px; z-index:2; }
 .iph-scr::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3;
   background:linear-gradient(115deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,.03) 28%, transparent 40%); }
@@ -111,11 +111,12 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 .sbar .bat::before { content:""; display:block; width:80%; height:100%; background:#fff; border-radius:2px; }
 
 .hero .stage { height:640px; }
-.hero .iph.back { right:6%; top:10px; transform:rotateX(14deg) rotateY(-18deg) rotateZ(9deg); }
-.hero .iph.front { left:4%; top:70px; transform:rotateX(14deg) rotateY(-18deg) rotateZ(9deg) translateZ(60px); z-index:2; }
+.stage .iph:not(.flat) { --w:570px; transform-origin:0 0; }
+.hero .iph.back { left:54%; top:10px; transform:rotateX(14deg) rotateY(-18deg) rotateZ(9deg) scale(.5); }
+.hero .iph.front { left:16%; top:70px; transform:rotateX(14deg) rotateY(-18deg) rotateZ(9deg) translateZ(60px) scale(.5); z-index:2; }
 .split .stage { height:620px; }
-.split .iph { left:50%; top:20px; margin-left:calc(var(--w) / -2); transform:rotateX(12deg) rotateY(-16deg) rotateZ(7deg); }
-.split.rev .iph { transform:rotateX(12deg) rotateY(16deg) rotateZ(-7deg); }
+.split .iph { left:50%; top:20px; margin-left:calc(var(--w) * -.25); transform:rotateX(12deg) rotateY(-16deg) rotateZ(7deg) scale(.5); }
+.split.rev .iph { transform:rotateX(12deg) rotateY(16deg) rotateZ(-7deg) scale(.5); }
 .demo { text-align:center; }
 .demo .sub { margin:0 auto; }
 .demo-hint { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:26px; }
@@ -126,10 +127,10 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 .reel figcaption { font-weight:700; font-size:16px; color:var(--muted); transition:color .3s; }
 .reel:hover figcaption, .reel.play figcaption { color:var(--text); }
 .iph.flat { position:relative; transform:none; }
-.iph.flat.sm { --w:272px; height:calc(var(--w) * 2.164); aspect-ratio:auto; transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s; box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 40px 90px rgba(0,0,0,.55); }
+.iph.flat.sm { --w:300px; height:calc(var(--w) * 2.164); aspect-ratio:auto; transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s; box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 40px 90px rgba(0,0,0,.55); }
 .reel:hover .iph.flat.sm { transform:translateY(-10px); box-shadow:0 0 0 1px rgba(61,220,151,.25), 0 50px 110px rgba(0,0,0,.6), 0 0 80px rgba(61,220,151,.15); }
 .view { position:relative; width:100%; height:100%; overflow:hidden; border-radius:calc(var(--w) * .13); background:#0E1014; }
-.iph-scr .view .long { display:block; width:100%; height:auto; object-fit:initial; border-radius:0; transform:translateY(0); transition:transform 1.2s cubic-bezier(.4,0,.2,1); will-change:transform; }
+.iph-scr .view .long { display:block; width:100%; height:auto; object-fit:initial; border-radius:0; transform:translateY(0); transition:transform 1.2s cubic-bezier(.4,0,.2,1); }
 .view::after { content:""; position:absolute; left:0; right:0; top:0; height:16%; background:linear-gradient(#0B0D10 35%, rgba(11,13,16,0)); pointer-events:none; }
 .iph-scr img.tabbar { height:auto; object-fit:initial; position:absolute; left:calc(var(--w) * .0657); width:calc(var(--w) * .8446); bottom:calc(var(--w) * .094); z-index:2; border-radius:calc(var(--w) * .07); pointer-events:none; }
 .demo-hint { display:flex; justify-content:center; margin-top:34px; }
@@ -158,7 +159,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
 
 @media (max-width:900px) {
   .hero .stage { height:470px; } .iph { --w:200px; }
-  .hero .iph { --w:180px; } .hero .iph.back { right:5%; } .hero .iph.front { left:9%; top:50px; }
+  .stage .iph:not(.flat) { --w:400px; } .hero .iph:not(.flat) { --w:360px; } .hero .iph.back { left:auto; right:calc(5% - 180px); } .hero .iph.front { left:9%; top:50px; }
   .hero .stage { height:410px; }
   .reels { justify-content:flex-start; overflow-x:auto; scroll-snap-type:x mandatory; gap:22px; padding:10px 24px 20px; margin:36px -24px 0; scrollbar-width:none; }
   .reels::-webkit-scrollbar { display:none; }
@@ -201,8 +202,8 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
       <a class="demo-link" href="#demo">▶ App ansehen</a>
     </div>
     <div class="stage">
-      <div class="iph back"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/chart.webp" alt="Kinetic Chart mit Trend und Prognose" width="1170" height="2532" loading="lazy"></div></div>
-      <div class="iph front"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/studies.webp" alt="Peptide Studies in Kinetic" width="1170" height="2532" loading="lazy"></div></div>
+      <div class="iph back"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/chart-750.webp" srcset="img/chart-500.webp 500w, img/chart-750.webp 750w, img/chart-1000.webp 1000w" sizes="(max-width:900px) 370px, 525px" alt="Kinetic Chart mit Trend und Prognose" width="1170" height="2532" loading="lazy"></div></div>
+      <div class="iph front"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/studies-750.webp" srcset="img/studies-500.webp 500w, img/studies-750.webp 750w, img/studies-1000.webp 1000w" sizes="(max-width:900px) 370px, 525px" alt="Peptide Studies in Kinetic" width="1170" height="2532" loading="lazy"></div></div>
     </div>
   </header>
 </div>
@@ -215,19 +216,19 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
     <div class="reels">
       <figure class="reel">
         <div class="iph flat sm"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div>
-          <div class="view"><img class="long" src="img/long-heute.webp" alt="Kinetic Home" loading="lazy" decoding="async"></div>
+          <div class="view"><img class="long" src="img/long-heute-750.webp" srcset="img/long-heute-500.webp 500w, img/long-heute-750.webp 750w, img/long-heute-1000.webp 1000w" sizes="(max-width:900px) 220px, 280px" alt="Kinetic Home" loading="lazy" decoding="async"></div>
           <img class="tabbar" src="img/tabs-heute.webp" alt="" loading="lazy"></div></div>
         <figcaption>Home</figcaption>
       </figure>
       <figure class="reel">
         <div class="iph flat sm"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div>
-          <div class="view"><img class="long" src="img/long-wissen.webp" alt="Kinetic Peptide Studies" loading="lazy" decoding="async"></div>
+          <div class="view"><img class="long" src="img/long-wissen-750.webp" srcset="img/long-wissen-500.webp 500w, img/long-wissen-750.webp 750w, img/long-wissen-1000.webp 1000w" sizes="(max-width:900px) 220px, 280px" alt="Kinetic Peptide Studies" loading="lazy" decoding="async"></div>
           <img class="tabbar" src="img/tabs-wissen.webp" alt="" loading="lazy"></div></div>
         <figcaption>Peptide Studies</figcaption>
       </figure>
       <figure class="reel">
         <div class="iph flat sm"><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div>
-          <div class="view"><img class="long" src="img/long-chart.webp" alt="Kinetic Chart &amp; Verlauf" loading="lazy" decoding="async"></div>
+          <div class="view"><img class="long" src="img/long-chart-750.webp" srcset="img/long-chart-500.webp 500w, img/long-chart-750.webp 750w, img/long-chart-1000.webp 1000w" sizes="(max-width:900px) 220px, 280px" alt="Kinetic Chart &amp; Verlauf" loading="lazy" decoding="async"></div>
           <img class="tabbar" src="img/tabs-chart.webp" alt="" loading="lazy"></div></div>
         <figcaption>Chart &amp; Verlauf</figcaption>
       </figure>
@@ -249,7 +250,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
         <li><b>„Neu in Studies“</b> – neue Einträge siehst du direkt auf dem Home-Screen</li>
       </ul>
     </div>
-    <div class="stage reveal"><div class="iph "><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/reader.webp" alt="MOTS-c Studie in Kinetic" width="1170" height="2532" loading="lazy"></div></div></div>
+    <div class="stage reveal"><div class="iph "><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/reader-750.webp" srcset="img/reader-500.webp 500w, img/reader-750.webp 750w, img/reader-1000.webp 1000w" sizes="(max-width:900px) 370px, 525px" alt="MOTS-c Studie in Kinetic" width="1170" height="2532" loading="lazy"></div></div></div>
   </div>
   <div class="wrap">
     <div class="lib reveal">
@@ -276,7 +277,7 @@ footer a { text-decoration:none; } footer a:hover { color:var(--text); }
         <li><b>Wochenrückblick</b> jeden Sonntag: Gewicht und Einnahmen auf einen Blick</li>
       </ul>
     </div>
-    <div class="stage reveal"><div class="iph "><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/due.webp" alt="Heute fällig: Einnahme-Erinnerung in Kinetic" width="1170" height="2532" loading="lazy"></div></div></div>
+    <div class="stage reveal"><div class="iph "><div class="iph-scr"><div class="sbar"><span>9:41</span><i><b style="width:3px;height:5px"></b><b style="width:3px;height:7px"></b><b style="width:3px;height:9px"></b><b style="width:3px;height:11px"></b><span class="bat"></span></i></div><img src="img/due-750.webp" srcset="img/due-500.webp 500w, img/due-750.webp 750w, img/due-1000.webp 1000w" sizes="(max-width:900px) 370px, 525px" alt="Heute fällig: Einnahme-Erinnerung in Kinetic" width="1170" height="2532" loading="lazy"></div></div></div>
   </div>
 </section>
 
