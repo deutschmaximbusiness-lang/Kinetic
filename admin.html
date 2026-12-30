@@ -88,6 +88,26 @@ tr:last-child td { border-bottom: 0; }
 .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; }
 .stat b { font-size: 26px; letter-spacing: -.02em; display: block; }
 .stat span { font-size: 13px; color: var(--muted); }
+.subtabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.subtabs button { padding: 7px 14px; border-radius: 10px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); background: var(--card); }
+.subtabs button.on { color: var(--text); border-color: var(--lime); }
+.subtabs .cnt { background: var(--lime); color: var(--lime-ink); border-radius: 99px; padding: 1px 7px; font-size: 11px; margin-left: 6px; }
+.p-it { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; text-align: left; padding: 8px; border-radius: 12px; border: 1px solid transparent; background: var(--card2); }
+.p-it.on { border-color: var(--lime); } .p-it:hover { border-color: var(--line); }
+.p-it img, .p-it .ph { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; background: #0E1014; display: grid; place-items: center; color: var(--muted); font-size: 18px; }
+.p-it b { font-size: 14px; display: block; } .p-it small { font-size: 12px; color: var(--muted); }
+.imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.imgs .im { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #0E1014; border: 1px solid var(--line); }
+.imgs .im img { width: 100%; height: 100%; object-fit: cover; }
+.imgs .im .ia { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; gap: 4px; justify-content: space-between; }
+.imgs .im .ia button { background: rgba(10,12,15,.8); color: #fff; border-radius: 7px; padding: 3px 7px; font-size: 12px; font-weight: 700; }
+.imgs .im .first { position: absolute; left: 6px; top: 6px; background: var(--lime); color: var(--lime-ink); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+.imgs .up { aspect-ratio: 1; border-radius: 12px; border: 1.5px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 13px; text-align: center; cursor: pointer; }
+.imgs .up:hover { border-color: var(--lime); color: var(--text); }
+.var-row { display: grid; grid-template-columns: 1fr 120px 36px; gap: 8px; margin-bottom: 8px; }
+.ord td { vertical-align: top; } .ord .addr { white-space: pre-line; font-size: 13px; }
+.ord ul { margin: 0; padding-left: 16px; font-size: 13px; }
+.st-neu { color: var(--warn); } .st-bezahlt { color: var(--lime); } .st-versendet { color: #8FB8FF; } .st-storniert { color: var(--danger); }
 @keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (max-width: 900px) { .grid, .editor-grid { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
 </style>
@@ -101,7 +121,7 @@ tr:last-child td { border-bottom: 0; }
 const C = window.KINETIC_CONFIG;
 const APP_URL = location.href.replace(/admin\.html.*$/, '');
 const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'kinetic-admin-auth' } });
-const st = { tab: 'codes', codes: [], lib: [], sel: null, newCode: null, me: null, loading: true, wa: '', tg: '', bc: [], wl: [] };
+const st = { tab: 'codes', codes: [], lib: [], sel: null, newCode: null, me: null, loading: true, wa: '', tg: '', bc: [], wl: [], shop: [], orders: [], ssel: null, ssub: 'products', sset: {}, draft: null };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ago = t => {
@@ -195,11 +215,12 @@ function render() {
     <div class="tabs">
       <button class="${st.tab === 'codes' ? 'on' : ''}" data-tab="codes">Nutzer & Codes</button>
       <button class="${st.tab === 'lib' ? 'on' : ''}" data-tab="lib">Peptide Studies</button>
+      <button class="${st.tab === 'shop' ? 'on' : ''}" data-tab="shop">Shop${st.orders.filter(o => o.status === 'neu').length ? ` <span style="color:var(--warn)">●</span>` : ''}</button>
     </div>
-    ${st.tab === 'codes' ? codesView(reg, active7) : libView()}`;
+    ${st.tab === 'codes' ? codesView(reg, active7) : st.tab === 'lib' ? libView() : shopView()}`;
   $('out').onclick = async () => { await sb.auth.signOut(); st.me = null; loginView(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { st.tab = b.dataset.tab; render(); });
-  st.tab === 'codes' ? bindCodes() : bindLib();
+  st.tab === 'codes' ? bindCodes() : st.tab === 'lib' ? bindLib() : bindShop();
 }
 
 function codesView(reg, active7) {
@@ -416,6 +437,142 @@ let dirty = false;
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- Start ---------- */
+/* ---------- Shop ---------- */
+const eur = c => (c / 100).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+const toCents = v => { const n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isNaN(n) ? null : Math.round(n * 100); };
+const centsIn = c => c == null ? '' : (c / 100).toFixed(2).replace('.', ',');
+async function loadShop() {
+  const [p, o, s] = await Promise.all([
+    sb.from('shop_products').select('*').order('sort').order('created_at'),
+    sb.from('shop_orders').select('*').order('created_at', { ascending: false }).limit(200),
+    sb.from('app_settings').select('key, value').in('key', ['shop_shipping_cents', 'shop_free_from_cents', 'shop_note'])]);
+  st.shop = p.data || []; st.orders = o.data || [];
+  st.sset = Object.fromEntries((s.data || []).map(x => [x.key, x.value]));
+}
+function shopView() {
+  const nNew = st.orders.filter(o => o.status === 'neu').length;
+  const sub = `<div class="subtabs">
+    <button class="${st.ssub === 'products' ? 'on' : ''}" data-ssub="products">Produkte · ${st.shop.length}</button>
+    <button class="${st.ssub === 'orders' ? 'on' : ''}" data-ssub="orders">Bestellungen${nNew ? `<span class="cnt">${nNew} neu</span>` : ''}</button>
+    <button class="${st.ssub === 'settings' ? 'on' : ''}" data-ssub="settings">Versand & Hinweise</button>
+    <a class="btn ghost sm" href="web/shop.html" target="_blank" rel="noopener" style="margin-left:auto">Shop ansehen ↗</a></div>`;
+  if (st.ssub === 'orders') return sub + ordersView();
+  if (st.ssub === 'settings') return sub + `<div class="card" style="max-width:560px"><h2>Versand & Hinweise</h2>
+    <div class="row2"><div class="field"><label for="sship">Versandkosten (€)</label><input id="sship" value="${centsIn(+st.sset.shop_shipping_cents || 0)}"></div>
+    <div class="field"><label for="sfree">Versandkostenfrei ab (€, leer = nie)</label><input id="sfree" value="${+st.sset.shop_free_from_cents ? centsIn(+st.sset.shop_free_from_cents) : ''}"></div></div>
+    <div class="field"><label for="snote">Hinweis im Warenkorb</label><textarea id="snote" style="min-height:90px">${esc(st.sset.shop_note || '')}</textarea></div>
+    <button class="btn" id="ssave">Speichern</button></div>`;
+  const d = st.draft;
+  const list = st.shop.map(p => `<button class="p-it ${st.ssel === p.id ? 'on' : ''}" data-psel="${p.id}">
+      ${p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : '<span class="ph">▢</span>'}
+      <span><b>${esc(p.name)}</b><small>${eur(p.price_cents)}${p.published ? '' : ' · <span style="color:var(--warn)">Entwurf</span>'}${p.stock === 0 ? ' · <span style="color:var(--danger)">ausverkauft</span>' : p.stock != null ? ' · ' + p.stock + ' auf Lager' : ''}</small></span></button>`).join('');
+  return sub + `<div class="grid">
+    <div class="card"><div class="bar" style="margin:0 0 12px"><h2 style="margin:0">Produkte</h2><button class="btn sm" data-psel="new">+ Neu</button></div>
+      <div class="lib-list">${list || '<div class="empty">Noch keine Produkte.<br>Leg mit „+ Neu“ dein erstes an.</div>'}</div></div>
+    <div class="card">${d ? `
+      <h2>${d.id ? 'Produkt bearbeiten' : 'Neues Produkt'}</h2>
+      <div class="field"><label for="pn">Name</label><input id="pn" value="${esc(d.name)}" placeholder="z. B. Leere Vials 10 ml (5 Stück)"></div>
+      <div class="field"><label>Bilder <span class="muted">(das erste ist das Titelbild)</span></label>
+        <div class="imgs">${d.images.map((u, i) => `<div class="im"><img src="${esc(u)}" alt="">${i === 0 ? '<span class="first">TITEL</span>' : ''}
+          <div class="ia"><button data-imv="${i}:-1" title="nach vorne">←</button><button data-imdel="${i}" title="entfernen">✕</button><button data-imv="${i}:1" title="nach hinten">→</button></div></div>`).join('')}
+          <label class="up"><input type="file" id="pimg" accept="image/*" multiple hidden>+ Bilder<br>hochladen</label></div></div>
+      <div class="field"><label for="pd">Beschreibung</label><textarea id="pd" style="min-height:200px" placeholder="Was ist drin, Maße, Material …">${esc(d.description)}</textarea></div>
+      <p class="hint">Leerzeile = neuer Absatz · <b>**fett**</b> · Zeile mit „- “ = Aufzählung</p>
+      <div class="row2"><div class="field"><label for="pp">Preis (€)</label><input id="pp" value="${centsIn(d.price_cents)}" placeholder="9,90" inputmode="decimal"></div>
+        <div class="field"><label for="pc">Streichpreis (€, optional)</label><input id="pc" value="${centsIn(d.compare_cents)}" placeholder="12,90" inputmode="decimal"></div></div>
+      <div class="row2"><div class="field"><label for="ps">Bestand (leer = unbegrenzt)</label><input id="ps" value="${d.stock ?? ''}" inputmode="numeric"></div>
+        <div class="field"><label for="po">Reihenfolge (kleiner = weiter vorne)</label><input id="po" value="${d.sort ?? 0}" inputmode="numeric"></div></div>
+      <div class="field"><label>Varianten <span class="muted">(optional, z. B. Größen – eigener Preis möglich)</span></label>
+        <div id="pvars">${d.variants.map((v, i) => `<div class="var-row"><input data-vn="${i}" value="${esc(v.name)}" placeholder="z. B. 10 ml"><input data-vp="${i}" value="${centsIn(v.price_cents)}" placeholder="Preis €"><button class="btn danger sm" data-vdel="${i}">✕</button></div>`).join('')}</div>
+        <button class="btn ghost sm" id="pvadd" style="align-self:flex-start">+ Variante</button></div>
+      <div class="bar"><label class="check"><input type="checkbox" id="ppub" ${d.published ? 'checked' : ''}> Im Shop sichtbar</label>
+        <div style="display:flex;gap:8px">${d.id ? '<button class="btn danger" id="pdel">Löschen</button>' : ''}<button class="btn" id="psave">Speichern</button></div></div>`
+      : '<div class="empty">Produkt links auswählen oder „+ Neu“.</div>'}</div></div>`;
+}
+function ordersView() {
+  if (!st.orders.length) return '<div class="card"><div class="empty">Noch keine Bestellungen.</div></div>';
+  return `<div class="card"><table class="ord"><thead><tr><th>Nr.</th><th>Kunde</th><th>Adresse</th><th>Artikel</th><th>Summe</th><th>Status</th></tr></thead><tbody>
+    ${st.orders.map(o => `<tr>
+      <td><b>#${o.number}</b><br><small class="muted">${new Date(o.created_at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}</small></td>
+      <td>${esc(o.name)}<br><a href="mailto:${esc(o.email)}" class="small">${esc(o.email)}</a>${o.phone ? `<br><small>${esc(o.phone)}</small>` : ''}${o.note ? `<br><small class="muted">„${esc(o.note)}“</small>` : ''}</td>
+      <td><div class="addr">${esc(o.address)}</div><button class="btn ghost sm" data-ocopy="${o.id}" style="margin-top:6px">Kopieren</button></td>
+      <td><ul>${o.items.map(i => `<li>${i.qty}× ${esc(i.name)}${i.variant ? ' (' + esc(i.variant) + ')' : ''} · ${eur(i.unit_cents)}</li>`).join('')}</ul></td>
+      <td><b>${eur(o.total_cents)}</b><br><small class="muted">inkl. ${eur(o.shipping_cents)} Versand</small></td>
+      <td><select data-ost="${o.id}" class="st-${o.status}">${['neu', 'bezahlt', 'versendet', 'storniert'].map(x => `<option ${o.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+// Bild verkleinern (max. 1600 px) und als WebP hochladen
+async function uploadImage(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/webp', .88));
+  const path = `p/${crypto.randomUUID()}.webp`;
+  const { error } = await sb.storage.from('shop').upload(path, blob, { contentType: 'image/webp', cacheControl: '31536000' });
+  if (error) throw error;
+  return sb.storage.from('shop').getPublicUrl(path).data.publicUrl;
+}
+function readDraft() {
+  const d = st.draft; if (!d || !$('pn')) return;
+  d.name = $('pn').value; d.description = $('pd').value;
+  d.price_cents = toCents($('pp').value); d.compare_cents = toCents($('pc').value);
+  d.stock = $('ps').value.trim() === '' ? null : Math.max(0, parseInt($('ps').value, 10) || 0);
+  d.sort = parseInt($('po').value, 10) || 0; d.published = $('ppub').checked;
+  d.variants = d.variants.map((v, i) => ({ name: document.querySelector(`[data-vn="${i}"]`).value, price_cents: toCents(document.querySelector(`[data-vp="${i}"]`).value) }));
+}
+function bindShop() {
+  document.querySelectorAll('[data-ssub]').forEach(b => b.onclick = () => { readDraft(); st.ssub = b.dataset.ssub; render(); });
+  document.querySelectorAll('[data-psel]').forEach(b => b.onclick = () => {
+    st.ssel = b.dataset.psel;
+    const p = st.shop.find(x => x.id === st.ssel);
+    st.draft = p ? JSON.parse(JSON.stringify(p)) : { name: '', description: '', price_cents: null, compare_cents: null, images: [], variants: [], stock: null, sort: (st.shop.length + 1) * 10, published: false };
+    render();
+  });
+  if ($('ssave')) $('ssave').onclick = async () => {
+    const rows = [{ key: 'shop_shipping_cents', value: String(toCents($('sship').value) || 0) }, { key: 'shop_free_from_cents', value: String(toCents($('sfree').value) || 0) }, { key: 'shop_note', value: $('snote').value.trim() }];
+    const { error } = await sb.from('app_settings').upsert(rows);
+    if (error) return toast('Fehler: ' + error.message);
+    await loadShop(); render(); toast('Gespeichert');
+  };
+  document.querySelectorAll('[data-ost]').forEach(el => el.onchange = async () => {
+    const { error } = await sb.from('shop_orders').update({ status: el.value }).eq('id', el.dataset.ost);
+    if (error) return toast('Fehler: ' + error.message);
+    await loadShop(); render(); toast('Status: ' + el.value);
+  });
+  document.querySelectorAll('[data-ocopy]').forEach(b => b.onclick = () => { const o = st.orders.find(x => x.id === b.dataset.ocopy); copy(o.name + '\n' + o.address, 'Adresse kopiert'); });
+  if (!st.draft || !$('pn')) return;
+  const d = st.draft;
+  $('pimg').onchange = async e => {
+    readDraft(); const files = [...e.target.files]; if (!files.length) return;
+    toast(`Lade ${files.length} Bild${files.length > 1 ? 'er' : ''} hoch …`);
+    try { for (const f of files) d.images.push(await uploadImage(f)); toast('Hochgeladen – Speichern nicht vergessen'); }
+    catch (err) { toast('Upload fehlgeschlagen: ' + err.message); }
+    render();
+  };
+  document.querySelectorAll('[data-imdel]').forEach(b => b.onclick = () => { readDraft(); d.images.splice(+b.dataset.imdel, 1); render(); });
+  document.querySelectorAll('[data-imv]').forEach(b => b.onclick = () => { readDraft(); const [i, dir] = b.dataset.imv.split(':').map(Number), j = i + dir; if (j < 0 || j >= d.images.length) return; [d.images[i], d.images[j]] = [d.images[j], d.images[i]]; render(); });
+  $('pvadd').onclick = () => { readDraft(); d.variants.push({ name: '', price_cents: d.price_cents }); render(); };
+  document.querySelectorAll('[data-vdel]').forEach(b => b.onclick = () => { readDraft(); d.variants.splice(+b.dataset.vdel, 1); render(); });
+  $('psave').onclick = async () => {
+    readDraft();
+    if (!d.name.trim()) return toast('Name fehlt');
+    if (d.price_cents == null) return toast('Preis fehlt');
+    d.variants = d.variants.filter(v => v.name.trim()).map(v => ({ name: v.name.trim(), price_cents: v.price_cents ?? d.price_cents }));
+    const row = { name: d.name.trim(), description: d.description.trim(), price_cents: d.price_cents, compare_cents: d.compare_cents, images: d.images, variants: d.variants, stock: d.stock, sort: d.sort, published: d.published, updated_at: new Date().toISOString() };
+    const q = d.id ? sb.from('shop_products').update(row).eq('id', d.id).select() : sb.from('shop_products').insert(row).select();
+    const { data, error } = await q;
+    if (error) return toast('Fehler: ' + error.message);
+    await loadShop(); st.ssel = data[0].id; st.draft = JSON.parse(JSON.stringify(data[0])); render(); toast('Gespeichert');
+  };
+  if ($('pdel')) $('pdel').onclick = async () => {
+    if (!confirm('Produkt wirklich löschen?')) return;
+    const { error } = await sb.from('shop_products').delete().eq('id', d.id);
+    if (error) return toast('Fehler: ' + error.message);
+    st.ssel = null; st.draft = null; await loadShop(); render(); toast('Gelöscht');
+  };
+}
+
 async function boot() {
   try {
     if (!st.me) {
@@ -423,7 +580,7 @@ async function boot() {
       st.me = data && data[0];
     }
     if (!st.me?.is_admin) { await sb.auth.signOut(); return loginView(st.me ? 'Dieser Code hat keine Admin-Rechte.' : ''); }
-    await Promise.all([loadCodes(), loadLib(), loadSettings(), loadBc(), loadWl()]);
+    await Promise.all([loadCodes(), loadLib(), loadSettings(), loadBc(), loadWl(), loadShop()]);
     render();
   } catch (e) { loginView('Fehler: ' + (e.message || e)); }
 }
