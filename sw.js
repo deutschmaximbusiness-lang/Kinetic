@@ -1,6 +1,6 @@
 // Kinetic Service Worker: macht die App offline nutzbar.
 // Bei jedem Update die Versionsnummer erhöhen.
-const CACHE = 'kinetic-v69';
+const CACHE = 'kinetic-v70';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.json', './supabase.js', './config.js',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -17,7 +17,8 @@ self.addEventListener('activate', e => {
 // Erst Netzwerk (damit Updates sofort ankommen), offline aus dem Cache.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  if (e.request.headers.has('range') || /\.mp4$/.test(new URL(e.request.url).pathname)) return;   // Videos direkt vom Server (Streaming)
+  if (e.request.headers.has('range') || /\.mp4$/.test(new URL(e.request.url).pathname)) return;
+  if (new URL(e.request.url).pathname.includes('/web/')) return;   // Website & Shop nicht über den App-Cache   // Videos direkt vom Server (Streaming)
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' })   // immer beim Server nachfragen, nicht den Browser-Cache nehmen
       .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; })
