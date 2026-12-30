@@ -209,35 +209,7 @@ const CHANGELOG = [
     ['check', 'Dauerhaft eingeloggt', 'Du bleibst angemeldet, auch auf mehreren Geräten und bei schlechtem Netz.']
   ] }
 ];
-/* ---------- Intro-Video: einmal beim Start nach dem Update ---------- */
-const INTRO_V = '2026-12-30';
-function showIntro() {
-  if (SHOWCASE || ui.introOpen || !S.onboarded || lsGet('kinetic-intro') === INTRO_V) return;
-  lsSet('kinetic-intro', INTRO_V);
-  ui.introOpen = true;
-  const el = document.createElement('div');
-  el.className = 'iv';
-  el.innerHTML = `<video src="content/intro.mp4" poster="content/intro.jpg" playsinline muted autoplay preload="auto"></video>
-    <div class="iv-bar"><button class="iv-btn" data-iv="sound">🔊 Ton an</button><button class="iv-btn" data-iv="skip">Überspringen</button></div>`;
-  document.body.appendChild(el);
-  const v = el.querySelector('video');
-  const close = () => {
-    if (!ui.introOpen) return; ui.introOpen = false;
-    el.classList.add('out'); setTimeout(() => el.remove(), 450);
-    v.pause(); setTimeout(showWhatsNew, 600);
-  };
-  v.addEventListener('ended', close);
-  v.addEventListener('error', close);
-  v.play().catch(() => {});
-  el.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-iv]');
-    if (!b) { if (v.paused) v.play().catch(() => {}); return; }
-    if (b.dataset.iv === 'skip') close();
-    else { v.muted = !v.muted; if (!v.muted && v.paused) v.play().catch(() => {}); b.innerHTML = v.muted ? '🔊 Ton an' : '🔇 Ton aus'; }
-  });
-}
 function showWhatsNew() {
-  if (ui.introOpen) return;
   const latest = CHANGELOG[0].v, seen = lsGet('kinetic-seen-version');
   if (!S.onboarded || ui.demo) { if (!S.onboarded) lsSet('kinetic-seen-version', latest); return; }
   if (seen === latest || ui.sheet || document.querySelector('.screen.auth')) return;
@@ -2083,7 +2055,6 @@ const A = {
       document.querySelector('.screen.auth')?.classList.add('leaving');
       await new Promise(r => setTimeout(r, 260));
       ui.auth = null; ui.tab = 'heute'; render();
-      setTimeout(showIntro, 400);
       setTimeout(async () => { await loadLib(); setTimeout(showWhatsNew, 300); }, 600);
       document.getElementById('app').firstElementChild?.classList.add('app-in');
       toast('Hallo ' + d.profile.first_name);
@@ -2308,7 +2279,6 @@ function hideSplash() {
         if (!Cloud.profile) Cloud.loadProfile().catch(() => {});
         Cloud.loadSettings().catch(() => {});
         setTimeout(() => Push.refresh(), 1500);
-        setTimeout(showIntro, 300);
         setTimeout(async () => { await loadLib(); setTimeout(showWhatsNew, 300); setTimeout(checkMilestones, 900); }, 800);
       } else if (!navigator.onLine && owner && lsGet('kinetic-uid') === owner) {
         ui.offline = true;              // offline und schon angemeldet gewesen: lokal weiterarbeiten
